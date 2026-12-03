@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Relevé — Star Command</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F3F0}
+a{color:#121212}a:hover{color:#A63A00}
+.rv{--ground:#F3F3F0;--ink:#121212;--ink2:#4A4A46;--rule:#121212;--hair:#C9C8C2;--accent:#F25C05;--onaccent:#121212;--accent-text:#A63A00;--blue:#1F5FCC;--contour:rgba(18,18,18,.13)}
+.rv *{box-sizing:border-box}
+.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.pnl{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:10px;border-top:2px solid var(--rule)}
+.ph h2{margin:0;font-size:21px;font-weight:700}
+.row{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--hair)}
+.btn{flex:none;height:44px;padding:0 14px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+.rv input[type=checkbox]{accent-color:#121212;width:20px;height:20px;margin:0}
+</style>
+<style>.preview{display:flex;justify-content:center}</style>
+</head>
+<body>
+<div class="rv" style="min-height: 100vh; background: var(--ground); color: var(--ink); font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', system-ui, sans-serif">
+<div style="max-width: 1320px; margin: 0 auto; padding: 28px clamp(16px, 3vw, 40px) 40px; display: flex; flex-direction: column; gap: 24px">
+
+<header style="position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 16px; border-bottom: 2px solid var(--rule); overflow: hidden">
+<svg aria-hidden="true" width="420" height="120" viewBox="0 0 420 120" fill="none" style="position: absolute; right: 120px; top: -28px; stroke: var(--contour); stroke-width: 1.2; pointer-events: none">
+<path d="M210 54c30-4 52 10 50 26s-28 24-56 22-42-12-40-26 18-18 46-22z"></path>
+<path d="M206 32c46-6 80 14 78 40s-42 38-84 34-66-20-62-42 24-26 68-32z"></path>
+<path d="M200 8c62-8 108 18 106 54s-56 52-114 48-90-28-84-58 30-36 92-44z"></path>
+<path d="M194-16c78-10 136 22 134 68s-72 66-144 60-114-36-106-74 38-44 116-54z"></path>
+</svg>
+<div style="position: relative; display: flex; flex-direction: column; gap: 4px">
+<span class="lbl">Mission « Seul dans le Namib » · QG</span>
+<h1 style="margin: 0; font-size: clamp(32px, 4vw, 46px); font-weight: 700; line-height: 1">Star Command</h1>
+</div>
+<div style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: var(--ink)"></span>Explorateur en ligne</span>
+<span class="mono" style="font-size: 14px; color: var(--ink2)">liaison directe · 14:42:07</span>
+<span class="mono" style="font-size: 24px; font-weight: 600">14:42</span>
+</div>
+</header>
+
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); border-top: 2px solid var(--rule); border-bottom: 1px solid var(--hair)">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px">
+<span class="lbl">Vigilance</span>
+<span class="mono" style="font-size: 40px; font-weight: 600; line-height: 1">72<span style="font-size: 18px; color: var(--ink2)">/100</span></span>
+<span style="font-size: 15px; color: var(--ink2)">−9 en 2 h · alerte sous 65</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; box-shadow: inset 1px 0 0 var(--hair)">
+<span class="lbl">Fréquence cardiaque</span>
+<span class="mono" style="font-size: 40px; font-weight: 600; line-height: 1">104<span style="font-size: 18px; color: var(--ink2)"> bpm</span></span>
+<span style="font-size: 15px; color: var(--ink2)">au repos, à l'ombre</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; box-shadow: inset 1px 0 0 var(--hair)">
+<span class="lbl">Température cutanée</span>
+<span class="mono" style="font-size: 40px; font-weight: 600; line-height: 1">37,9<span style="font-size: 18px; color: var(--ink2)"> °C</span></span>
+<span style="font-size: 15px; color: var(--ink2)">limite 38,5</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px 16px; background: var(--accent); color: var(--onaccent)">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase">Air au camp</span>
+<span class="mono" style="font-size: 40px; font-weight: 600; line-height: 1">44,1<span style="font-size: 18px"> °C</span></span>
+<span style="font-size: 15px; font-weight: 600">Risque coup de chaleur élevé</span>
+</div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 28px 32px">
+
+<section class="pnl" style="gap: 0">
+<div class="ph" style="padding-bottom: 6px"><h2>À traiter</h2><span class="mono" style="font-size: 13px; color: var(--ink2)">2</span></div>
+<div class="row" style="min-height: 64px">
+<span class="mono" style="flex: none; width: 52px; height: 26px; display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--onaccent); font-size: 12px; font-weight: 600">ATT.</span>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 17px">Chaleur élevée au camp</span><span class="mono" style="font-size: 13px; color: var(--ink2)">14:31 · vue par l'explorateur</span></div>
+<button class="btn">Acquitter</button>
+</div>
+<div class="row" style="min-height: 64px">
+<span class="mono" style="flex: none; width: 52px; height: 26px; display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--onaccent); font-size: 12px; font-weight: 600">ATT.</span>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0"><span style="font-size: 17px">Radio VHF à 34 %</span><span class="mono" style="font-size: 13px; color: var(--ink2)">13:55 · balise Tag-Q</span></div>
+<button class="btn">Acquitter</button>
+</div>
+<div class="row" style="border-bottom: 0">
+<span class="mono" style="flex: none; width: 52px; height: 26px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--blue); color: var(--blue); font-size: 12px; font-weight: 600">INFO</span>
+<span style="flex: 1; font-size: 16px; color: var(--ink2)">Panneaux solaires à nettoyer demain</span>
+</div>
+<span style="padding-top: 6px; font-size: 15px; color: var(--ink2)">Acquitter ici l'acquitte aussi sur le téléphone.</span>
+</section>
+
+<section class="pnl" style="gap: 0">
+<div class="ph" style="padding-bottom: 6px"><h2>Sortie de 17:00</h2><span class="mono" style="font-size: 13px; color: var(--ink2)">Dune nord · 4 h</span></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 8px; padding: 10px 14px; background: var(--accent); color: var(--onaccent)">
+<span style="font-size: 22px; font-weight: 700">Pas prêt</span>
+<span class="mono" style="font-size: 14px; font-weight: 600">[######--] 6/8</span>
+</div>
+<label class="row"><input type="checkbox"><span style="flex: 1; font-size: 17px">Radio VHF</span><span class="mono" style="font-size: 13px; font-weight: 600; color: var(--accent-text)">34 % · BLOQUANT</span></label>
+<label class="row"><input type="checkbox"><span style="flex: 1; font-size: 17px">Gourde 2 · 1,5 L</span><span class="mono" style="font-size: 13px; font-weight: 600; color: var(--accent-text)">ABSENTE</span></label>
+<div class="row" style="border-bottom: 0; font-size: 16px; color: var(--ink2)">6 prêts · trousse cochée par le QG à 14:38</div>
+<span style="padding-top: 6px; font-size: 15px; color: var(--ink2)">Une coche ici apparaît aussitôt chez l'explorateur.</span>
+</section>
+
+<section class="pnl">
+<div class="ph"><h2>Messages</h2><span class="mono" style="font-size: 13px; color: var(--ink2)">direct, sans serveur</span></div>
+<div style="display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px 12px; font-size: 17px; line-height: 1.35">
+<span class="mono" style="font-size: 13px; color: var(--ink2); padding-top: 3px">14:20</span><span><strong>QG</strong> — Pense à recharger la VHF avant 17:00.</span>
+<span class="mono" style="font-size: 13px; color: var(--ink2); padding-top: 3px">14:22</span><span><strong>Explorateur</strong> — Reçu, je la branche sur le panneau.</span>
+<span class="mono" style="font-size: 13px; color: var(--ink2); padding-top: 3px">14:38</span><span><strong>QG</strong> — Trousse cochée, elle est dans le sac.</span>
+</div>
+<div style="display: flex; align-items: flex-end; gap: 8px; margin-top: auto">
+<label style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0"><span class="lbl">Message à l'explorateur</span><input type="text" placeholder="Écrire…" style="height: 48px; padding: 0 12px; border: 2px solid var(--ink); background: #FFFFFF; color: var(--ink); font-family: inherit; font-size: 17px"></label>
+<button style="flex: none; height: 48px; padding: 0 18px; border: 0; background: var(--ink); color: var(--ground); font-family: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Envoyer</button>
+</div>
+</section>
+
+<section class="pnl">
+<div class="ph"><h2>Position</h2><span class="mono" style="font-size: 13px; color: var(--ink2)">24°43′S 15°17′E</span></div>
+<svg role="img" aria-label="Carte : l'explorateur est au camp avec QrX16, CH2019 fait sa ronde, la sortie prévue mène à la dune nord, l'hélisurface est à 6,1 km à l'est" viewBox="0 0 400 270" style="width: 100%; height: auto; display: block; border: 1px solid var(--hair)" fill="none">
+<g style="stroke: var(--contour)" stroke-width="1.2">
+<path d="M112 84c22-6 40 6 40 22s-20 26-40 24-32-14-28-28 8-14 28-18z"></path>
+<path d="M108 58c36-10 66 8 68 36s-30 48-64 46-56-24-52-50 14-24 48-32z"></path>
+<path d="M104 30c50-14 92 12 94 52s-42 70-90 66-80-34-74-72 18-34 70-46z"></path>
+<path d="M98 2c64-18 120 16 122 68s-56 94-118 88-104-46-96-96 26-44 92-60z"></path>
+<path d="M260 270c10-40 50-60 100-56s50-20 50-20"></path>
+<path d="M230 270c14-54 62-80 126-74s54-26 54-26"></path>
+</g>
+<path d="M240 180C210 160 180 150 162 128S128 98 116 86" style="stroke: var(--ink)" stroke-width="2" stroke-dasharray="6 5"></path>
+<circle cx="240" cy="180" r="34" style="stroke: var(--ink2)" stroke-width="1.2" stroke-dasharray="2 4"></circle>
+<rect x="270" y="176" width="8" height="8" transform="rotate(45 274 180)" style="fill: var(--ink)"></rect>
+<text x="282" y="172" class="mono" style="fill: var(--ink); font-size: 11px">CH2019</text>
+<rect x="233" y="173" width="14" height="14" style="fill: var(--ink)"></rect>
+<circle cx="240" cy="180" r="11" style="stroke: var(--accent-text)" stroke-width="2.5"></circle>
+<text x="252" y="204" style="fill: var(--ink); font-size: 14px; font-weight: 700">Camp</text>
+<text x="116" y="74" text-anchor="middle" style="fill: var(--ink); font-size: 14px; font-weight: 700">Dune nord</text>
+<circle cx="116" cy="86" r="4" style="fill: var(--ink)"></circle>
+<circle cx="366" cy="150" r="14" style="fill: var(--ground); stroke: var(--ink)" stroke-width="2"></circle>
+<text x="366" y="155" text-anchor="middle" style="fill: var(--ink); font-size: 15px; font-weight: 700">H</text>
+<text x="388" y="182" text-anchor="end" class="mono" style="fill: var(--ink); font-size: 11px">6,1 km →</text>
+<path d="M376 24v26M376 24l-6 10M376 24l6 10" style="stroke: var(--ink)" stroke-width="1.8" stroke-linecap="round"></path>
+<text x="376" y="66" text-anchor="middle" style="fill: var(--ink); font-size: 13px; font-weight: 700">N</text>
+<path d="M18 252h60M18 246v12M78 246v12" style="stroke: var(--ink)" stroke-width="1.5"></path>
+<text x="88" y="256" class="mono" style="fill: var(--ink2); font-size: 11px">1 km</text>
+</svg>
+</section>
+
+<section class="pnl">
+<div class="ph"><h2>Vigilance · 2 h</h2><span class="mono" style="font-size: 13px; color: var(--ink2)">72 · en baisse</span></div>
+<svg role="img" aria-label="Score de vigilance de 12 h 40 à 14 h 40 : de 81 à 72, en baisse régulière, au-dessus du seuil d'alerte de 65" viewBox="0 0 360 112" style="width: 100%; height: auto; display: block" fill="none">
+<line x1="0" y1="88.8" x2="360" y2="88.8" style="stroke: var(--accent-text)" stroke-width="1.5" stroke-dasharray="5 4"></line>
+<text x="360" y="84" text-anchor="end" class="mono" style="fill: var(--accent-text); font-size: 11px">seuil 65</text>
+<line x1="0" y1="100" x2="360" y2="100" style="stroke: var(--rule)" stroke-width="1"></line>
+<polyline points="0,52.8 30,50.5 60,55 90,55 120,57.3 150,59.5 180,59.5 210,64 240,66.3 270,68.5 300,70.8 330,73 360,73" style="stroke: var(--ink)" stroke-width="2.4" stroke-linejoin="round"></polyline>
+<circle cx="0" cy="52.8" r="3.5" style="fill: var(--ink)"></circle>
+<circle cx="90" cy="55" r="3.5" style="fill: var(--ink)"></circle>
+<circle cx="180" cy="59.5" r="3.5" style="fill: var(--ink)"></circle>
+<circle cx="270" cy="68.5" r="3.5" style="fill: var(--ink)"></circle>
+<circle cx="356" cy="73" r="5" style="fill: var(--accent); stroke: var(--ink)" stroke-width="1.5"></circle>
+<text x="0" y="111" class="mono" style="fill: var(--ink2); font-size: 11px">12:40</text>
+<text x="356" y="111" text-anchor="end" class="mono" style="fill: var(--ink2); font-size: 11px">14:40</text>
+</svg>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--hair)">
+<div style="display: flex; flex-direction: column; gap: 2px; padding-top: 8px"><span class="lbl">Dernier test</span><span class="mono" style="font-size: 18px; font-weight: 600">0,64 s</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0 0 12px; border-left: 1px solid var(--hair)"><span class="lbl">Manqués</span><span class="mono" style="font-size: 18px; font-weight: 600">0</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 8px 0 0 12px; border-left: 1px solid var(--hair)"><span class="lbl">Prochain</span><span class="mono" style="font-size: 18px; font-weight: 600">4 min</span></div>
+</div>
+</section>
+
+<section class="pnl" style="gap: 0">
+<div class="ph" style="padding-bottom: 6px"><h2>Objets connectés</h2><span class="mono" style="font-size: 13px; color: var(--ink2)">jumeaux · 14:42:07</span></div>
+<div class="row" style="justify-content: space-between"><span style="font-size: 17px; font-weight: 600">Station Oryx</span><span class="mono" style="font-size: 14px">44,1° · 7 % · 24 km/h</span></div>
+<div class="row" style="justify-content: space-between"><span style="font-size: 17px; font-weight: 600">Balises Tag-Q × 8</span><span class="mono" style="font-size: 14px; font-weight: 600; color: var(--accent-text)">6 OK · 2 à régler</span></div>
+<div class="row" style="justify-content: space-between"><span style="font-size: 17px; font-weight: 600">CH2019 · sentinelle</span><span class="mono" style="font-size: 14px">57 % · ronde 3/12</span></div>
+<div class="row" style="justify-content: space-between"><span style="font-size: 17px; font-weight: 600">QrX16 · mule</span><span class="mono" style="font-size: 14px">82 % · au camp</span></div>
+<div class="row" style="justify-content: space-between"><span style="font-size: 17px; font-weight: 600">Bracelet physio</span><span class="mono" style="font-size: 14px">104 bpm · 37,9°</span></div>
+<span style="padding-top: 8px; font-size: 15px; color: var(--ink2)">Recalculés ici à partir de l'heure : identiques au téléphone et à curl.</span>
+</section>
+
+</div>
+
+<footer style="display: flex; flex-wrap: wrap; gap: 8px 28px; padding-top: 14px; border-top: 2px solid var(--rule); font-size: 15px; color: var(--ink2)">
+<span><strong style="color: var(--ink)">Saisies</strong> : de navigateur à navigateur</span>
+<span><strong style="color: var(--ink)">Mesures</strong> : jumeau numérique recalculé ici</span>
+<span><strong style="color: var(--ink)">Serveur</strong> : mise en relation et version curl</span>
+</footer>
+
+</div>
+</div>
+<script>
+(function(){var p=new URLSearchParams(location.search),r=document.querySelector('.rv');
+if(r&&p.has('nuit'))r.classList.add('nuit');
+var d=document.getElementById('danger');if(d&&p.has('danger'))d.hidden=false;})();
+</script>
+</body>
+</html>

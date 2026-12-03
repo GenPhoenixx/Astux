@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Relevé — Système de design</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F3F3F0}
+a{color:#121212}a:hover{color:#A63A00}
+.rv{--ground:#F3F3F0;--ink:#121212;--ink2:#4A4A46;--rule:#121212;--hair:#C9C8C2;--accent:#F25C05;--onaccent:#121212;--accent-text:#A63A00;--blue:#1F5FCC;--danger:#C8211B;--contour:rgba(18,18,18,.12)}
+.rv *{box-sizing:border-box}
+.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.lbl{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.pnl{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-top:10px;border-top:2px solid var(--rule)}
+.ph h2{margin:0;font-size:22px;font-weight:700}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid var(--hair)}
+.sw{display:flex;flex-direction:column;gap:4px;min-width:0}
+.chip{height:52px;border:1px solid var(--rule)}
+</style>
+<style>.preview{display:flex;justify-content:center}</style>
+</head>
+<body>
+<div class="rv" style="min-height: 100vh; background: var(--ground); color: var(--ink); font-family: 'IBM Plex Sans Condensed', 'Arial Narrow', system-ui, sans-serif">
+<div style="max-width: 1240px; margin: 0 auto; padding: 32px clamp(16px, 3vw, 40px) 48px; display: flex; flex-direction: column; gap: 28px">
+
+<header style="position: relative; display: flex; flex-direction: column; gap: 6px; padding-bottom: 18px; border-bottom: 2px solid var(--rule); overflow: hidden">
+<svg aria-hidden="true" width="460" height="150" viewBox="0 0 460 150" fill="none" style="position: absolute; right: 0; top: -20px; stroke: var(--contour); stroke-width: 1.2; pointer-events: none">
+<path d="M300 70c30-4 52 10 50 26s-28 24-56 22-42-12-40-26 18-18 46-22z"></path>
+<path d="M296 46c46-6 80 14 78 40s-42 38-84 34-66-20-62-42 24-26 68-32z"></path>
+<path d="M290 20c62-8 108 18 106 54s-56 52-114 48-90-28-84-58 30-36 92-44z"></path>
+<path d="M284-6c78-10 136 22 134 68s-72 66-144 60-114-36-106-74 38-44 116-54z"></path>
+<path d="M278-32c94-12 164 26 162 82s-88 80-174 72-138-44-128-90 46-52 140-64z"></path>
+</svg>
+<span class="lbl" style="position: relative">Cockpit Namib · référence</span>
+<h1 style="position: relative; margin: 0; font-size: clamp(32px, 4vw, 46px); font-weight: 700; line-height: 1">Système Relevé</h1>
+<p style="position: relative; margin: 0; max-width: 720px; font-size: 18px; line-height: 1.45; color: var(--ink2)">Un relevé de terrain : fond clair lisible en plein soleil, courbes de niveau, filets, chiffres en mono. Une seule couleur pour agir, et l'écran ne montre que ce qui sort de la normale.</p>
+</header>
+
+<section class="pnl">
+<div class="ph"><h2>Couleurs</h2><span class="mono" style="font-size: 13px; color: var(--ink2)">variables CSS</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr)); gap: 16px">
+<div class="sw"><div class="chip" style="background: #F3F3F0"></div><span style="font-size: 16px; font-weight: 600">Fond</span><span class="mono" style="font-size: 12px; color: var(--ink2)">#F3F3F0</span></div>
+<div class="sw"><div class="chip" style="background: #121212"></div><span style="font-size: 16px; font-weight: 600">Encre</span><span class="mono" style="font-size: 12px; color: var(--ink2)">#121212</span></div>
+<div class="sw"><div class="chip" style="background: #4A4A46"></div><span style="font-size: 16px; font-weight: 600">Encre 2</span><span class="mono" style="font-size: 12px; color: var(--ink2)">#4A4A46</span></div>
+<div class="sw"><div class="chip" style="background: #C9C8C2"></div><span style="font-size: 16px; font-weight: 600">Filet fin</span><span class="mono" style="font-size: 12px; color: var(--ink2)">#C9C8C2</span></div>
+<div class="sw"><div class="chip" style="background: #F25C05"></div><span style="font-size: 16px; font-weight: 600">Attention</span><span class="mono" style="font-size: 12px; color: var(--ink2)">#F25C05 · txt #A63A00</span></div>
+<div class="sw"><div class="chip" style="background: #C8211B"></div><span style="font-size: 16px; font-weight: 600">Danger</span><span class="mono" style="font-size: 12px; color: var(--ink2)">#C8211B</span></div>
+<div class="sw"><div class="chip" style="background: #1F5FCC"></div><span style="font-size: 16px; font-weight: 600">Orage, info</span><span class="mono" style="font-size: 12px; color: var(--ink2)">#1F5FCC</span></div>
+<div class="sw"><div class="chip" style="background: #000000; display: flex; align-items: center; justify-content: center; color: #FF4433; font-weight: 700">NUIT</div><span style="font-size: 16px; font-weight: 600">Mode nuit</span><span class="mono" style="font-size: 12px; color: var(--ink2)">#000 · #FF4433</span></div>
+</div>
+<span style="font-size: 15px; color: var(--ink2)">Texte sur orange toujours en encre noire. Pas de vert : « OK » est une case noire cochée, lisible par les daltoniens.</span>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 28px 36px">
+
+<section class="pnl" style="gap: 0">
+<div class="ph" style="padding-bottom: 6px"><h2>Typographie</h2><span class="mono" style="font-size: 13px; color: var(--ink2)">IBM Plex</span></div>
+<div class="row"><span class="mono" style="font-size: 52px; font-weight: 600; line-height: 1">44,1°</span><span class="mono" style="font-size: 12px; color: var(--ink2); text-align: right">Plex Mono 600<br>valeurs 25–60</span></div>
+<div class="row"><span style="font-size: 44px; font-weight: 700; line-height: 1">Élevé</span><span class="mono" style="font-size: 12px; color: var(--ink2); text-align: right">Condensed 700<br>titre d'alerte 44–46</span></div>
+<div class="row"><span style="font-size: 19px; font-weight: 600">Recharger la radio VHF</span><span class="mono" style="font-size: 12px; color: var(--ink2)">600 · 18–19</span></div>
+<div class="row"><span style="font-size: 17px">Texte courant, consignes</span><span class="mono" style="font-size: 12px; color: var(--ink2)">400 · 17–18</span></div>
+<div class="row"><span class="lbl" style="font-size: 12px">Libellé de section</span><span class="mono" style="font-size: 12px; color: var(--ink2)">600 · 12 · capitales</span></div>
+<div class="row" style="border-bottom: 0"><span class="mono" style="font-size: 13px; color: var(--ink2)">14:42 · 24°43′S 15°17′E</span><span class="mono" style="font-size: 12px; color: var(--ink2)">Mono 400 · 13</span></div>
+</section>
+
+<section class="pnl" style="gap: 0">
+<div class="ph" style="padding-bottom: 6px"><h2>Trois niveaux d'alerte</h2><span class="mono" style="font-size: 13px; color: var(--ink2)">téléphone · QG · curl</span></div>
+<div style="display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--hair)">
+<span class="mono" style="flex: none; width: 60px; height: 26px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--blue); color: var(--blue); font-size: 12px; font-weight: 600">INFO</span>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">Une ligne dans « Ensuite »</span><span style="font-size: 15px; color: var(--ink2)">Pas de vibration. curl : <span class="mono">[INFO]</span></span></div>
+</div>
+<div style="display: flex; align-items: flex-start; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--hair)">
+<span class="mono" style="flex: none; width: 60px; height: 26px; display: flex; align-items: center; justify-content: center; background: var(--accent); color: var(--onaccent); font-size: 12px; font-weight: 600">ATT.</span>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">Bloc orange en tête du cockpit</span><span style="font-size: 15px; color: var(--ink2)">Vibration courte, visible au QG. curl : <span class="mono">[ATTENTION]</span></span></div>
+</div>
+<div style="display: flex; align-items: flex-start; gap: 14px; padding: 14px 0">
+<span class="mono" style="flex: none; width: 60px; height: 26px; display: flex; align-items: center; justify-content: center; background: var(--danger); color: #FFFFFF; font-size: 12px; font-weight: 600">DANGER</span>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 600">Plein écran rouge</span><span style="font-size: 15px; color: var(--ink2)">Son et vibration longue, envoi immédiat au QG, acquittement par appui long de 2 s. curl : <span class="mono">[DANGER]</span></span></div>
+</div>
+</section>
+
+<section class="pnl">
+<div class="ph"><h2>Ergonomie terrain</h2></div>
+<ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 17px; line-height: 1.4">
+<li>Les exceptions d'abord : ce qui va bien tient sur une seule ligne.</li>
+<li>Une action principale par écran, en bloc noir plein.</li>
+<li>Zones tactiles de 44 px minimum, 64 px et plus pour SOS et danger.</li>
+<li>Texte courant à 17–18 px ; les petits libellés ne portent jamais l'info seule.</li>
+<li>Mode nuit rouge sur noir au coucher du soleil.</li>
+<li>Toujours un mot ou une forme en plus de la couleur.</li>
+</ul>
+</section>
+
+<section class="pnl" style="gap: 0">
+<div class="ph" style="padding-bottom: 6px"><h2>Responsive</h2><span class="mono" style="font-size: 13px; color: var(--ink2)">une seule règle</span></div>
+<div class="row"><span style="font-size: 17px; font-weight: 600">Téléphone · &lt; 600 px</span><span style="font-size: 15px; color: var(--ink2)">1 colonne, onglets en bas</span></div>
+<div class="row"><span style="font-size: 17px; font-weight: 600">Tablette · 600–1024 px</span><span style="font-size: 15px; color: var(--ink2)">2 colonnes</span></div>
+<div class="row"><span style="font-size: 17px; font-weight: 600">QG · &gt; 1024 px</span><span style="font-size: 15px; color: var(--ink2)">3 colonnes</span></div>
+<span class="mono" style="margin-top: 12px; padding: 10px 12px; border: 1px solid var(--hair); font-size: 12.5px">grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));</span>
+</section>
+
+</div>
+
+<section class="pnl" style="gap: 0">
+<div class="ph" style="padding-bottom: 6px"><h2>Ce que le design apporte à chaque défi</h2></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid var(--hair)"><span style="font-size: 18px; font-weight: 700">Sujet national</span><span style="font-size: 17px; line-height: 1.4">Cockpit en 4 zones, SOS toujours visible, danger plein écran, mode nuit.</span><span class="mono" style="font-size: 13px; color: var(--ink2)">Cockpit · Météo</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid var(--hair)"><span style="font-size: 18px; font-weight: 700">Prends tes ailes ! · mémoire</span><span style="font-size: 17px; line-height: 1.4">Deux fontes Plex en woff2 auto-hébergées (latin seul), courbes de niveau et icônes en SVG en ligne, aucune image, couleurs en variables CSS, graphiques dessinés à la main.</span><span class="mono" style="font-size: 13px; color: var(--ink2)">Tous les écrans</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid var(--hair)"><span style="font-size: 18px; font-weight: 700">Débranchez le serveur ! · P2P</span><span style="font-size: 17px; line-height: 1.4">« QG en direct » dans l'en-tête, origine de chaque coche (« cochée par le QG à 14:38 »), acquittements partagés, messages sans serveur.</span><span class="mono" style="font-size: 13px; color: var(--ink2)">Cockpit · Sortie · QG</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 6px 24px; padding: 14px 0; border-bottom: 1px solid var(--hair)"><span style="font-size: 18px; font-weight: 700">Ctrl+Alt+Lab · jumeau</span><span style="font-size: 17px; line-height: 1.4">Chaque mesure nomme son objet (station Oryx, balise Tag-Q), étiquette « TAG-Q · 14:42 », bouton « Faire sonner », mention « calculé sur ce téléphone ».</span><span class="mono" style="font-size: 13px; color: var(--ink2)">Météo · Sortie · QG</span></div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 6px 24px; padding: 14px 0"><span style="font-size: 18px; font-weight: 700">curl-moi ça · terminal</span><span style="font-size: 17px; line-height: 1.4">Le style « relevé » passe tel quel en texte : filets <span class="mono">===</span> et <span class="mono">---</span>, libellés en capitales, barres <span class="mono">[####--]</span>, mêmes niveaux d'alerte, 80 colonnes.</span><span class="mono" style="font-size: 13px; color: var(--ink2)">Terminal</span></div>
+</section>
+
+<section class="pnl">
+<div class="ph"><h2>Variables CSS</h2></div>
+<pre class="mono" style="margin: 0; padding: 14px 16px; border: 1px solid var(--hair); background: #FFFFFF; font-size: 13px; line-height: 1.6; white-space: pre-wrap">:root { --ground:#F3F3F0; --ink:#121212; --ink2:#4A4A46; --rule:#121212; --hair:#C9C8C2;
+        --accent:#F25C05; --onaccent:#121212; --accent-text:#A63A00;
+        --danger:#C8211B; --blue:#1F5FCC; --contour:rgba(18,18,18,.11);
+        --tap:44px; --tap-critical:64px; }
+.nuit { --ground:#000; --ink:#FF4433; --ink2:#D93A2B; --rule:#FF4433; --hair:#4A1712;
+        --accent:#FF4433; --onaccent:#000; --accent-text:#FF4433; --blue:#FF4433; }</pre>
+</section>
+
+</div>
+</div>
+<script>
+(function(){var p=new URLSearchParams(location.search),r=document.querySelector('.rv');
+if(r&&p.has('nuit'))r.classList.add('nuit');
+var d=document.getElementById('danger');if(d&&p.has('danger'))d.hidden=false;})();
+</script>
+</body>
+</html>

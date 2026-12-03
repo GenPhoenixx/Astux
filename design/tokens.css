@@ -1,0 +1,58 @@
+/* Système « Relevé » — Cockpit Namib
+   Source de vérité des couleurs et constantes. À importer une seule fois (app.css).
+   Polices : IBM Plex Sans Condensed (texte) + IBM Plex Mono (chiffres),
+   en woff2 auto-hébergés, sous-ensemble latin, 400/500/600/700 au maximum. */
+
+@font-face { font-family: 'IBM Plex Sans Condensed'; font-weight: 400; font-display: swap; src: url('/fonts/plex-sans-condensed-400.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans Condensed'; font-weight: 600; font-display: swap; src: url('/fonts/plex-sans-condensed-600.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Sans Condensed'; font-weight: 700; font-display: swap; src: url('/fonts/plex-sans-condensed-700.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 400; font-display: swap; src: url('/fonts/plex-mono-400.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Mono'; font-weight: 600; font-display: swap; src: url('/fonts/plex-mono-600.woff2') format('woff2'); }
+
+:root {
+  /* Couleurs (jour) */
+  --ground: #F3F3F0;      /* fond */
+  --ink: #121212;         /* texte, filets épais, cases OK */
+  --ink2: #4A4A46;        /* texte secondaire, libellés */
+  --rule: #121212;        /* filet de section (2px) */
+  --hair: #C9C8C2;        /* filet fin (1px) */
+  --accent: #F25C05;      /* ATTENTION : fond de bloc, toujours avec texte --onaccent */
+  --onaccent: #121212;
+  --accent-text: #A63A00; /* orange lisible en texte sur --ground */
+  --danger: #C8211B;      /* DANGER : plein écran, texte blanc */
+  --blue: #1F5FCC;        /* INFO, orage */
+  --contour: rgba(18, 18, 18, .11); /* courbes de niveau décoratives */
+  --onink: #F3F3F0;       /* texte sur bouton noir */
+
+  /* Typo */
+  --font-text: 'IBM Plex Sans Condensed', 'Arial Narrow', system-ui, sans-serif;
+  --font-num: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+
+  /* Ergonomie */
+  --tap: 44px;            /* zone tactile minimale */
+  --tap-critical: 64px;   /* SOS, acquittement danger */
+  --gutter: 16px;         /* marge latérale téléphone */
+}
+
+/* Mode nuit : rouge sur noir (vision nocturne). Classe posée sur <html>. */
+.nuit {
+  --ground: #000000;
+  --ink: #FF4433;
+  --ink2: #D93A2B;
+  --rule: #FF4433;
+  --hair: #4A1712;
+  --accent: #FF4433;
+  --onaccent: #000000;
+  --accent-text: #FF4433;
+  --blue: #FF4433;
+  --contour: rgba(255, 68, 51, .18);
+  --onink: #000000;
+}
+
+/* Classes de base partagées */
+body { margin: 0; background: var(--ground); color: var(--ink); font-family: var(--font-text); }
+*, *::before, *::after { box-sizing: border-box; }
+.mono { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.lbl { font-size: 12px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink2); }
+.sec { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 6px; border-bottom: 2px solid var(--rule); }
+.grid-cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 28px 32px; }
