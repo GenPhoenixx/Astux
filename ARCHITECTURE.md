@@ -1,0 +1,349 @@
+# Architecture — Cockpit Explorateur (Nuit de l'Info 2026)
+
+## 1. Vue d'ensemble
+
+Nous livrons une seule application, le **Cockpit Explorateur**. Elle répond à la fois au sujet national et aux 4 défis, grâce à un serveur Go minimal, un front Svelte et une synchronisation P2P entre navigateurs.
+
+| Défi | Exigence clé | Notre réponse |
+|---|---|---|
+| Prends tes ailes ! (Red Bull) | < 300 Mo de mémoire pendant la visite | Binaire Go (~15 Mo), front Svelte, buffers de taille fixe, preuve sous Docker `--memory=300m` |
+| Débranchez le serveur ! (AXOPEN) | Données entre utilisateurs en P2P, back-end minimal | Yjs + WebRTC entre Explorateur et QG ; le serveur ne fait que la signalisation |
+| Ctrl+Alt+Lab (EPSI) | Objet connecté imaginaire sous forme de jumeau numérique | Balises de sac Tag-Q et robot CH2019, simulés par une fonction déterministe |
+| curl-moi ça (Niort Tech) | Version texte de 80 colonnes pour curl | Le serveur Go détecte curl et rend le même cockpit en `text/plain` |
+
+**Principes directeurs**
+1. Une seule base de code et une seule démo : chaque défi est une facette du même produit.
+2. Les mesures sont calculées, jamais transmises : le jumeau est une fonction du temps, identique en Go et en JS.
+3. Les données saisies voyagent en P2P : le serveur ne les lit jamais, sauf un instantané de persistance facultatif.
+4. La sobriété est la règle par défaut : chaque choix est justifié en mémoire et documenté pour le jury Red Bull.
+5. L'interface reste lisible même en état de fatigue : gros contrastes, 3 niveaux d'alerte, une seule action principale par écran.
+
+## 2. Architecture et flux de données
+
+```
+ ┌────────────────────────────┐   Yjs en WebRTC (P2P)    ┌────────────────────────────┐
+ │ Navigateur EXPLORATEUR     │◄════════════════════════►│ Navigateur QG (Star Command)│
+ │ Svelte : cockpit, sortie   │ check-list, tâches,      │ Svelte : suivi en direct    │
+ │ twin.js : mesures calculées│ alertes, messages        │ twin.js : mesures calculées │
+ │ Yjs + IndexedDB local      │                          │ Yjs + IndexedDB local       │
+ └─────────────┬──────────────┘                          └──────────────┬─────────────┘
+               ┆ signalisation                                          ┆ signalisation
+               ┆ + snapshot (option)                                    ┆
+               ▼                                                        ▼
+        ┌──────────────────────────────────────────┐         ┌─────────────────────┐
+        │ Serveur Go (un binaire)                  │ ◄─GET /─│ Jury : curl         │
+        │ fichiers du front · /signal              │         │ text/plain, 80 col. │
+        │ rendu texte 80 col. · /api/snapshot      │         └─────────────────────┘
+        │ twin.go : même formule que twin.js       │
+        └──────────────────────────────────────────┘
+```
+
+Il n'y a que trois types de flux :
+- les données saisies circulent en P2P entre les navigateurs ;
+- la signalisation passe par le serveur, uniquement pour que les pairs se trouvent ;
+- le serveur envoie du texte à curl.
+
+Le serveur ne relaie jamais le contenu Yjs. Les mesures du jumeau ne circulent sur aucun lien : chaque côté les recalcule.
+
+## 3. Stack technique
+
+| Brique | Choix | Rôle | Défi |
+|---|---|---|---|
+| Serveur | Go 1.24+ (1.27 en local), `net/http` (+ `nhooyr.io/websocket` ou `gorilla/websocket`) | Statique, signalisation WebRTC, rendu curl, snapshot | Red Bull, curl, AXOPEN |
+| Front | Svelte 5 + Vite, sans kit UI | Cockpit, check-list, vigilance, vue QG | Sujet, Red Bull |
+| Synchro P2P | Yjs + y-webrtc | Documents partagés Explorateur ↔ QG, fusion sans conflit | AXOPEN |
+| Stockage local | y-indexeddb | Copie complète chez chaque pair, fonctionnement hors ligne | AXOPEN |
+| Carte | Leaflet chargé à la demande, zoom et cache bornés | Position, itinéraire, hélisurfaces | Sujet |
+| Capteurs du téléphone | `DeviceMotion`, `navigator.vibrate`, Geolocation | Vigilance, alertes, position | Sujet |
+| Jumeau | `twin.js` + `twin.go`, même formule | Mesures réalistes sans matériel | EPSI, curl, AXOPEN |
+| Déploiement | alwaysdata (offre gratuite, « programme utilisateur » : le binaire Go seul) ; Docker `scratch` en local pour la preuve `--memory=300m` | URL publique toujours allumée, 256 Mo de RAM | curl, Red Bull |
+
+**Repli si personne ne maîtrise Go :** `node:http` + `ws`, le serveur de signalisation de y-webrtc et un rendu texte en JS. Cela coûte environ 40 Mo de plus, ce qui reste très loin de 300 Mo.
+
+**À proscrire :** framework back lourd, base de données côté serveur, bibliothèque de graphiques complète (les mini-courbes sont dessinées en SVG à la main), plusieurs polices web.
+
+## 4. Serveur Go
+
+Le serveur a trois rôles : servir le front, mettre les pairs en relation et répondre à curl. Il ne relaie aucune donnée saisie.
+
+| Route | Méthode | Réponse | Notes |
+|---|---|---|---|
+| `/` et toutes les pages | GET | HTML du front, ou texte 80 colonnes pour un client terminal | Négociation via `Accept` / `User-Agent` |
+| `/assets/*` | GET | Fichiers Vite, `Cache-Control: immutable` | Embarqués via `embed.FS` |
+| `/signal` | WebSocket | Signalisation y-webrtc (subscribe/publish par salle) | Ne transporte que les offres SDP et les candidats ICE |
+| `/api/snapshot` | PUT / GET | Dernier instantané JSON de la check-list | Facultatif, en mémoire, plafonné à 64 Ko |
+| `/healthz` | GET | `ok` + RSS du processus | Sert aussi de preuve mémoire |
+| `/help` | GET | Aide en texte sur les routes curl | Pour le jury Niort Tech |
+
+**Détection du client terminal**, dans cet ordre :
+1. `?format=txt` ou `?format=html` force le rendu (pratique pour les tests).
+2. Si `Accept` contient `text/html`, c'est un navigateur : on renvoie le HTML.
+3. Sinon, on renvoie le texte. C'est le cas de `curl/`, `Wget/`, `HTTPie/` et `xh/` : un client qui ne demande pas de HTML n'en veut pas.
+
+Toujours envoyer `Vary: Accept, User-Agent`.
+
+```go
+func wantsText(r *http.Request) bool {
+    switch r.URL.Query().Get("format") {
+    case "txt":  return true
+    case "html": return false
+    }
+    if strings.Contains(r.Header.Get("Accept"), "text/html") { return false }
+    return true
+}
+
+func root(w http.ResponseWriter, r *http.Request) {
+    w.Header().Set("Vary", "Accept, User-Agent")
+    if wantsText(r) {
+        w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+        renderTerminal(w, r.URL.Path, time.Now()) // même jumeau que le front
+        return
+    }
+    serveSPA(w, r)
+}
+```
+
+**Signalisation :** on reproduit le protocole du serveur Node de y-webrtc (messages `subscribe`, `unsubscribe`, `publish`, `ping`) en environ 80 lignes de Go. Une map `salle → ensemble de connexions`, protégée par un mutex, est nettoyée à chaque déconnexion. Le serveur ne voit passer que des descriptions de connexion, jamais de contenu Yjs.
+
+**Garde-fous mémoire :** `GOMEMLIMIT=200MiB`, `http.MaxBytesReader` sur les corps de requête, 200 connexions WebSocket au maximum, timeouts HTTP.
+
+## 5. Front Svelte
+
+L'utilisateur choisit son rôle à l'ouverture : **Explorateur** ou **QG**. Les deux partagent les mêmes documents Yjs dans la salle `namib-<code mission>`.
+
+| Vue | Rôle | Contenu | Chargement |
+|---|---|---|---|
+| Cockpit | Explorateur | Température, hygrométrie, vent, indice de coup de chaleur, robots, dernières alertes | Immédiat |
+| Carte | Explorateur, QG | Position, itinéraire, camp, hélisurfaces | À la demande |
+| Sortie | Explorateur | Durée + difficulté → check-list générée, état des balises Tag-Q, verdict prêt / pas prêt | À la demande |
+| Tâches | Explorateur, QG | Protocoles médicaux, maintenance, récurrence, statut fait / en retard | À la demande |
+| Vigilance | Explorateur | Test de réflexes périodique, activité mesurée par l'accéléromètre, score | À la demande |
+| Star Command | QG | Score de vigilance, alertes non acquittées, messages, check-list en direct | À la demande |
+
+**Documents Yjs partagés (P2P)**
+- `checklist` : `Y.Map`, objet → `{présent, vérifiéPar, heure}`
+- `tasks` : `Y.Array` de tâches, avec état et horodatage
+- `alerts` : `Y.Array` d'alertes, que l'un ou l'autre des pairs peut acquitter
+- `vigilance` : `Y.Array` limité aux 50 derniers résultats
+- `messages` : `Y.Array` limité aux 100 derniers messages
+
+**Stores locaux non partagés :** `twin` (mesures calculées à la volée), `role`, `settings`.
+
+**Alertes, 3 niveaux :**
+
+| Niveau | Déclencheurs | Retour |
+|---|---|---|
+| Info | Tâche bientôt due, batterie radio < 50 % | Badge discret |
+| Attention | Indice de chaleur élevé, tâche en retard, vigilance en baisse | Bandeau orange + vibration courte |
+| Danger | Serpent détecté par CH2019, orage imminent, test de vigilance sans réponse | Plein écran rouge + son + vibration longue + envoi immédiat au QG |
+
+**Vigilance :** toutes les N minutes (5 en démo), un rond apparaît à un endroit aléatoire et on mesure le temps de réaction. Le score combine la moyenne glissante des temps de réaction, l'activité mesurée par l'accéléromètre et les tests manqués. Deux tests manqués d'affilée déclenchent une alerte Danger.
+
+**Ergonomie pour un utilisateur fatigué :** police système, texte ≥ 18 px, boutons ≥ 56 px, mode nuit rouge sur noir, une action principale par écran, appui long pour confirmer les actions irréversibles.
+
+## 6. Jumeau numérique
+
+Le jumeau est une fonction pure `mesure(capteur, t)`. À la même seconde, le navigateur et le serveur affichent les mêmes valeurs sans rien échanger ni stocker.
+
+**Objets connectés imaginés (défi EPSI)**
+
+| Objet | Mesures simulées | Usage |
+|---|---|---|
+| Station météo du camp « Oryx » | Température de l'air et du sol, hygrométrie, vent, pression | Cockpit, indice de chaleur, alerte orage |
+| Balise de sac « Tag-Q » (une par équipement) | Présence dans le sac, batterie, température interne | Check-list de sortie : chaque objet est-il présent et opérationnel ? |
+| Robot sentinelle CH2019 | Position sur la ronde, détection de serpent, batterie | Alerte Danger serpent |
+| Mule QrX16 | Position, batterie, charge | Cockpit, retour automatique au camp |
+| Bracelet physio | Fréquence cardiaque, température cutanée | Indice de coup de chaleur, vigilance |
+
+C'est Tag-Q qu'il faut mettre en avant devant le jury EPSI : la balise répond directement à la question du sujet « le matériel est-il présent et en état pour la durée de la sortie ? ».
+
+**Modèle des mesures**
+- Cycle jour/nuit : sinusoïde sur 24 h en heure de Namibie (UTC+2), minimum vers 3 h, maximum vers 15 h. L'air varie d'environ 20 °C la nuit à 45 °C l'après-midi, le sol monte jusqu'à 70 °C.
+- Hygrométrie : évolue à l'inverse de la température, entre 5 et 25 %.
+- Bruit : hash entier déterministe de `(seed, capteur, ⌊t / 10 s⌋)`, interpolé pour éviter les sauts.
+- Batteries : décharge linéaire depuis la dernière recharge, recharge solaire en journée pour le camp.
+- Événements (serpent, rafale, orage) : un hash par fenêtre de 10 minutes, comparé à un seuil de probabilité. Un « mode démo » caché permet de forcer un événement.
+
+**Parité Go / JS :** le hash n'utilise que des entiers 32 bits (`Math.imul` et `>>> 0` en JS, `uint32` en Go), et les valeurs sont arrondies à 0,1 avant affichage. Un test compare les deux implémentations sur 1 000 instants.
+
+```js
+// twin.js — même logique dans twin.go
+const SEED = 2026;
+function hash(a, b, c) {
+  let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) >>> 0;
+  h = Math.imul(h ^ b, 0xc2b2ae35) >>> 0;
+  h = Math.imul(h ^ c, 0x27d4eb2f) >>> 0;
+  return ((h ^ (h >>> 15)) >>> 0) / 4294967296; // [0, 1) — le >>> 0 final est indispensable
+}
+function noise(sensorId, t) {
+  const k = Math.floor(t / 10), f = t / 10 - k;
+  const a = hash(SEED, sensorId, k), b = hash(SEED, sensorId, k + 1);
+  return a + (b - a) * f - 0.5; // [-0.5, 0.5)
+}
+export function airTemp(t) { // t en secondes Unix
+  const h = ((t / 3600 + 2) % 24 + 24) % 24; // heure de Namibie (UTC+2)
+  const day = Math.sin((2 * Math.PI * (h - 9)) / 24);
+  return Math.round((32.5 + 12.5 * day + 2 * noise(1, t)) * 10) / 10;
+}
+```
+
+## 7. Version terminal (curl)
+
+`curl -sL --max-time 10 https://<notre-site>` renvoie le même cockpit en texte brut : 80 colonnes au maximum, sans HTML, et sans couleur par défaut.
+
+Maquette (valeurs d'exemple) :
+
+```text
+================================================================================
+ COCKPIT EXPLORATEUR - Mission Seul dans le Namib            jeu. 03/12 21:14
+================================================================================
+ MÉTÉO DU CAMP (station Oryx)
+   Air        38.2 °C   [##############------]     Sol       61.5 °C
+   Humidité    9 %      Vent   24 km/h NO           Pression  1008 hPa
+   Indice chaleur : ATTENTION - limiter l'effort, boire régulièrement
+--------------------------------------------------------------------------------
+ ALERTES
+   [DANGER]    21:09  CH2019 : serpent détecté, secteur nord du camp
+   [ATTENTION] 20:55  Radio VHF : batterie 34 %, insuffisante pour 2 jours
+--------------------------------------------------------------------------------
+ ROBOTS
+   QrX16  (mule)         batterie 82 %    au camp
+   CH2019 (sentinelle)   batterie 57 %    ronde 3/12
+--------------------------------------------------------------------------------
+ SAC DE SORTIE (balises Tag-Q, instantané de 21:05)
+   [x] Radio VHF          34 %   /!\ à recharger
+   [x] Téléphone sat.     91 %
+   [ ] Gourde 2           absente
+--------------------------------------------------------------------------------
+ Autres vues :  curl <site>/sortie   curl <site>/taches   curl <site>/help
+================================================================================
+```
+
+| Chemin | Contenu texte |
+|---|---|
+| `/` | Cockpit : météo, alertes, robots, résumé du sac |
+| `/sortie` | Check-list complète avec verdict prêt / pas prêt |
+| `/taches` | Tâches du jour, faites et en retard |
+| `/meteo` | Mesures + prévision 24 h sous forme de mini-graphique ASCII |
+| `/help` | Liste des chemins et options (`?format=txt`, `?color=1`) |
+
+**Règles de rendu**
+- Un package Go `term` fournit `line()`, `title()`, `bar(valeur, max, largeur)` et `pad()`. Les largeurs se comptent en runes et non en octets, car les lettres accentuées occupent 2 octets.
+- Pas d'emoji ni de caractères à double largeur. Les barres et les cadres sont en ASCII.
+- Les couleurs ANSI ne s'activent qu'avec `?color=1`.
+- Les données viennent du jumeau Go et du dernier snapshot. Rien n'est inventé côté texte.
+- Test : avec gawk et une locale UTF-8, `curl -sL <site> | awk 'length > 80'` ne doit rien afficher, et la réponse doit arriver en moins d'une seconde.
+
+## 8. Budget mémoire et preuves Red Bull
+
+L'objectif est de rester sous 200 Mo au total, serveur et onglet compris, pour garder 100 Mo de marge.
+
+| Poste | Cible | Mesure |
+|---|---|---|
+| Serveur Go (RSS) au repos | ≤ 20 Mo | `/healthz`, `docker stats` |
+| Serveur sous charge (50 onglets + 50 curl) | ≤ 60 Mo | `docker stats` pendant un test `hey` / `ab` |
+| Tas JS de l'onglet après 30 min | ≤ 40 Mo, stable | DevTools → Memory, heap snapshot |
+| Onglet complet | ≤ 150 Mo | Gestionnaire de tâches de Chrome (Shift+Échap) |
+| Bundle JS initial | ≤ 60 Ko gzip | Sortie de `vite build` |
+
+Ces valeurs sont des cibles, pas des mesures.
+
+**Techniques à mettre en œuvre (et à citer dans le rendu)**
+1. Jumeau calculé à la demande : aucun historique conservé, les mini-courbes recalculent leurs 60 derniers points.
+2. Buffers bornés : `Float32Array` pour les séries, `Y.Array` tronqués (50 entrées pour la vigilance, 100 pour les messages).
+3. Vues et Leaflet chargés via `import()` dynamique, puis détruits quand on quitte la vue.
+4. Nettoyage systématique dans `onDestroy` (`clearInterval`, `removeEventListener`, fermeture des connexions) et une seule horloge globale.
+5. Carte : zoom borné, zone limitée au Namib, `keepBuffer` réduit.
+6. Icônes en SVG inline, aucune image bitmap, police système.
+7. Serveur : front embarqué dans le binaire, `GOMEMLIMIT`, taille des corps de requête plafonnée, image Docker `scratch`.
+
+**Preuves à fournir au jury :** exécution avec `docker run --memory=300m`, deux heap snapshots pris à 30 min d'intervalle (la mémoire ne doit pas croître), captures de `docker stats` sous charge, et une comparaison avant/après dans `MEMOIRE.md`.
+
+## 9. Arborescence du dépôt
+
+```text
+Astux/
+├── server/                 # Go — un seul binaire
+│   ├── go.mod              # module `cockpit`
+│   ├── main.go             # routes, négociation HTML / texte, embed du front, /healthz
+│   ├── dist/               # build Vite (généré, non versionné sauf .gitkeep)
+│   ├── signal.go           # signalisation y-webrtc (WebSocket)
+│   ├── snapshot.go         # PUT/GET /api/snapshot, en mémoire
+│   ├── twin/
+│   │   ├── twin.go         # jumeau numérique (même formule que twin.js)
+│   │   └── twin_test.go    # parité Go / JS sur 1 000 instants
+│   └── term/
+│       ├── render.go       # pages texte 80 colonnes
+│       └── helpers.go      # line, title, bar, pad (en runes)
+├── web/                    # Svelte + Vite
+│   ├── src/
+│   │   ├── lib/
+│   │   │   ├── twin.js     # jumeau numérique côté client
+│   │   │   ├── p2p.js      # Y.Doc, y-webrtc, y-indexeddb, salle
+│   │   │   ├── alerts.js   # système d'alertes 3 niveaux
+│   │   │   └── clock.svelte.js # horloge globale unique (rune $state : extension .svelte.js)
+│   │   ├── views/          # Cockpit, Carte, Sortie, Taches, Vigilance, StarCommand
+│   │   ├── components/     # Jauge, MiniCourbe, Alerte, BoutonGeant
+│   │   └── App.svelte      # choix du rôle, routage léger
+│   └── vite.config.js
+├── tests/
+│   └── twin-parity.mjs     # génère les valeurs JS pour twin_test.go
+├── Dockerfile              # build Vite → build Go → image scratch (preuve mémoire locale)
+├── LICENSE                 # MIT
+├── README.md               # lancement, démo, liens vers les défis
+├── MEMOIRE.md              # rapport Red Bull
+└── P2P.md                  # rapport AXOPEN : gains, coûts, limites
+```
+
+En développement : `cd web && npm run dev` (proxy Vite vers `:8080`) et `cd server && go run .`. Vite construit directement dans `server/dist`, embarqué dans le binaire via `embed.FS` (un dossier hors du module Go ne peut pas être embarqué). Le serveur écoute sur `$IP:$PORT` (défaut `:8080`), variables fournies par l'hébergeur.
+
+## 10. Planning de la nuit et répartition
+
+La priorité est d'avoir un site en ligne qui répond à curl **avant 21h**, puis de l'enrichir.
+
+Répartition prévue pour 4 personnes, à ajuster :
+
+| Rôle | Périmètre | Défis | Dossiers |
+|---|---|---|---|
+| A — Serveur | Routes, signalisation, rendu texte, Docker, déploiement | curl, Red Bull (serveur) | `server/`, `Dockerfile` |
+| B — Cockpit | Vues Cockpit et Carte, composants, alertes, ergonomie | Sujet, Red Bull (front) | `web/src/views`, `components` |
+| C — P2P | Yjs, check-list de sortie, tâches, Star Command, vigilance | AXOPEN, sujet | `web/src/lib/p2p.js`, vues Sortie / QG |
+| D — Jumeau et rendus | `twin.js` + `twin.go`, test de parité, `MEMOIRE.md`, `P2P.md`, présentation | EPSI, rapports | `twin/`, `lib/twin.js`, `*.md` |
+
+Phases :
+1. **20h – 21h · Squelette** : dépôt créé, version « hello » en ligne (HTML pour le navigateur, texte pour curl), testée depuis un autre réseau (4G).
+2. **21h – 0h · Briques en parallèle** : jumeau JS + Go, cockpit branché sur le jumeau, salle Yjs synchronisée entre deux onglets, page texte `/`.
+3. **0h – 2h · Intégration** : alertes reliées au jumeau, Star Command, vue Sortie avec les balises, signalisation Go en production.
+4. **2h – 5h · Compléments** : vigilance, carte, pages texte secondaires, premières mesures mémoire.
+5. **5h – 7h · Gel des fonctionnalités** : uniquement des corrections, plus les captures, `MEMOIRE.md`, `P2P.md`, le README et une répétition de la démo.
+6. **Rendu** : dépôt, URL et rapports déposés pour chaque défi (heure limite à vérifier).
+
+Un point de 5 minutes à chaque changement de phase. `main` doit toujours pouvoir être déployée, et on travaille sur des branches courtes.
+
+## 11. Risques, limites et livrables
+
+| Risque | Effet | Parade |
+|---|---|---|
+| UDP / WebRTC bloqué sur le réseau de l'école | Pas de P2P entre deux machines | STUN public, démo en partage de connexion 4G ; deux onglets d'un même navigateur se synchronisent aussi via BroadcastChannel |
+| Hébergement gratuit mis en veille | Premier curl au-delà de 10 s → défi échoué | alwaysdata : programme toujours actif, pas de mise en veille (Render gratuit écarté pour cette raison : ~1 min de réveil) ; tester curl après chaque déploiement |
+| Proxy anti-bot (Cloudflare…) | curl reçoit une page HTML de vérification | Pas de proxy anti-bot ; tester curl depuis un autre réseau à chaque déploiement |
+| Proxy alwaysdata : WebSocket coupée après 60 s sans message | Signalisation P2P interrompue | Ping côté client toutes les 30 s au plus, reconnexion automatique |
+| Divergence entre le jumeau Go et le jumeau JS | Valeurs différentes entre curl et le navigateur | Test de parité avant chaque fusion |
+| `DeviceMotion` refusé (HTTPS, permission iOS) | Vigilance sans accéléromètre | HTTPS, bouton de demande de permission, repli sur les seuls réflexes |
+| Tuiles de carte indisponibles | Carte vide | Fond SVG simple du camp |
+
+**Limites à assumer dans `P2P.md` :**
+- un pair seul ne synchronise rien ;
+- avec un relais TURN, les données passent par un serveur tiers ;
+- pas de modération ni d'authentification forte ;
+- confiance totale entre les pairs d'une même salle ;
+- persistance assurée uniquement par les navigateurs.
+
+En contrepartie : pas d'API CRUD ni de base de données, et une infrastructure qui ne coûte quasiment rien.
+
+**Livrables par défi**
+- [ ] Sujet national : URL en ligne, dépôt, README avec le parcours de démo Explorateur + QG
+- [ ] Red Bull : `MEMOIRE.md` (chiffres, captures DevTools et `docker stats`, commande `--memory=300m`)
+- [ ] AXOPEN : `P2P.md` (architecture, gains, coûts, limites), démo sur deux appareils
+- [ ] EPSI : fiche de l'objet Tag-Q (rôle, mesures, modèle), jumeau visible dans la vue Sortie
+- [ ] Niort Tech : commande `curl -sL --max-time 10 <url>` dans le README, sortie d'exemple, `/help`

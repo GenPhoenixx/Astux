@@ -1,0 +1,5 @@
+NI2018.pdf
+node_modules/
+server/dist/*
+!server/dist/.gitkeep
+/server/cockpit

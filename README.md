@@ -1,2 +1,68 @@
 # Astux
 ## Projet réalisé lors de la compétition nationale "La Nuit de l'Info"
+
+## Cockpit Explorateur — Nuit de l'Info 2026
+
+Sujet « L'assistance numérique d'un explorateur en conditions extrêmes » + défis
+Prends tes ailes !, Débranchez le serveur !, Ctrl+Alt+Lab, curl-moi ça.
+
+### Développement
+```sh
+cd web && npm install && npm run build   # front -> server/dist (embarqué dans Go)
+cd server && go run .                    # http://localhost:8080
+cd web && npm run dev                    # (option) hot reload sur :5173, proxy vers :8080
+```
+
+### Tests
+```sh
+node tests/twin-parity.mjs     # régénère les valeurs JS du jumeau
+cd server && go test ./...     # parité Go/JS (1 000 instants) + pages texte <= 80 col.
+```
+
+### Site en ligne
+https://astux.alwaysdata.net : HTML pour un navigateur, texte 80 colonnes pour curl.
+```sh
+curl -sL --max-time 10 https://astux.alwaysdata.net          # cockpit
+curl -sL --max-time 10 https://astux.alwaysdata.net/help     # aide et liste des vues
+curl -s https://astux.alwaysdata.net/healthz                 # état + mémoire (RSS)
+```
+
+### Déploiement (alwaysdata, offre gratuite)
+Le site tourne en « programme utilisateur » : un seul binaire Go, front embarqué.
+Une seule personne déploie à la fois ; on ne déploie que du code validé (pas de commit direct sur `main`).
+```sh
+node tests/twin-parity.mjs && (cd server && go test ./...)    # 1. tests : sinon on s'arrête
+(cd web && npm run build)                                     # 2. front -> server/dist
+(cd server && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+  go build -trimpath -ldflags "-s -w" -o cockpit .)           # 3. binaire statique (~6 Mo)
+scp server/cockpit astux@ssh-astux.alwaysdata.net:~/cockpit.new   # 4. envoi
+ssh astux@ssh-astux.alwaysdata.net \
+  'chmod +x ~/cockpit.new && cp ~/cockpit ~/cockpit.prev && mv ~/cockpit.new ~/cockpit'
+```
+5. Administration alwaysdata, *Web > Sites* : **Redémarrer** le site.
+6. Vérifier :
+```sh
+U=https://astux.alwaysdata.net
+curl -sI $U | grep -iE '^(HTTP|content-type)'   # 200 + text/plain; charset=utf-8
+curl -sL $U | LC_ALL=C.UTF-8 wc -L              # <= 80
+curl -s -o /dev/null -w '%{time_total}s\n' $U   # << 1 s
+curl -s $U/healthz                              # ok + RSS
+```
+Retour arrière : `ssh astux@ssh-astux.alwaysdata.net 'mv ~/cockpit.prev ~/cockpit'` puis **Redémarrer**.
+
+Configuration du site (déjà faite) : type *Programme utilisateur*, commande `/home/astux/cockpit`,
+répertoire `/home/astux`, environnement `GOMEMLIMIT=200MiB`. Le serveur lit `IP` et `PORT` fournis
+par alwaysdata. Protocole détaillé et dépannage : voir la doc d'équipe « Protocole de déploiement ».
+
+### Preuve mémoire (Docker, en local)
+alwaysdata n'utilise pas Docker : la preuve `--memory=300m` du défi Red Bull se fait en local.
+```sh
+docker build -t cockpit .
+docker run --rm --memory=300m -p 8080:8080 cockpit
+curl -s localhost:8080/healthz && docker stats --no-stream
+```
+Mesures : voir [MEMOIRE.md](MEMOIRE.md).
+
+### Licence
+Code sous licence [MIT](LICENSE) © 2026 Équipe Astux. Dépendances libres : Go (BSD-3),
+Svelte et Vite (MIT).

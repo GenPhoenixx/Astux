@@ -1,0 +1,48 @@
+# Prends tes ailes ! — Consommation mémoire du Cockpit Explorateur
+
+Exigence du défi : tout le code reste sous **300 Mo** pendant la visite du site.
+Notre cible interne : **< 200 Mo** au total (serveur + onglet), pour garder 100 Mo de marge.
+
+## Mesures
+
+| Date / heure | Version | Poste | Mesure | Cible | Outil |
+|---|---|---|---|---|---|
+| 03/12 ~20h30 | phase 1 (squelette) | Serveur Go en conteneur, au repos | **7,1 MiB** / 300 MiB (2,4 %), 5 PIDs | ≤ 20 Mo | `docker stats --no-stream` |
+| 03/12 ~20h55 | phase 1 (squelette) | Serveur Go en conteneur, RSS vu de l'intérieur | **9,6 MiB** (tas Go 0,4 MiB, sys 8,0 MiB, 3 goroutines) | ≤ 20 Mo | `/healthz` |
+| 03/12 ~20h20 | phase 1 (squelette) | Serveur Go hors Docker (RSS) | 13,8 MiB (tas Go 1,3 MiB) | ≤ 20 Mo | `/healthz` |
+| 03/12 ~20h20 | phase 1 (squelette) | Bundle JS initial | 37,5 Ko (14,9 Ko gzip) | ≤ 60 Ko gzip | `vite build` |
+| | | Serveur sous charge (50 onglets + 50 curl) | à mesurer | ≤ 60 Mo | `docker stats` + `hey` |
+| | | Tas JS de l'onglet après 30 min | à mesurer | ≤ 40 Mo, stable | DevTools → Memory |
+| | | Onglet complet | à mesurer | ≤ 150 Mo | Chrome, Shift+Échap |
+
+Commande de preuve :
+```sh
+docker run --rm --memory=300m -p 8080:8080 cockpit
+docker stats --no-stream
+```
+Sortie (phase 1) :
+```
+CONTAINER ID   NAME            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O           BLOCK I/O   PIDS
+151be60d9304   jovial_leakey   0.00%     7.145MiB / 300MiB   2.38%     10.7kB / 44.1kB   0B / 0B     5
+```
+
+> Pourquoi 7,1 MiB dans Docker contre 13,8 MiB hors Docker ? `docker stats` mesure le
+> cgroup (mémoire réellement utilisée, hors cache de pages), alors que le RSS compte aussi
+> les pages partagées du binaire. Les deux chiffres sont honnêtes ; on cite les deux.
+
+## Techniques déjà en place
+
+1. **Un seul binaire Go**, front embarqué (`embed.FS`) : pas de Node ni de serveur web en production.
+2. **Image `scratch`** : le conteneur ne contient que le binaire (aucun shell, aucune libc).
+3. **`GOMEMLIMIT=200MiB`** dans l'image : le ramasse-miettes Go se resserre avant la limite.
+4. **Timeouts HTTP et en-têtes plafonnés** (`MaxHeaderBytes` 16 Ko) : pas d'accumulation de connexions lentes.
+5. **Jumeau numérique calculé, jamais stocké** : aucune série en mémoire, ni côté serveur ni côté client.
+6. **Une seule horloge globale** côté front (`clock.svelte.js`), arrêtée quand plus aucune vue ne l'utilise.
+7. **Svelte 5 sans kit UI**, police système, icônes inline : bundle de 15 Ko gzip.
+
+## À venir (phases 2 à 4)
+
+- Mesure sous charge (`hey -n 5000 -c 50`), avant / après.
+- Deux heap snapshots à 30 min d'intervalle (la mémoire ne doit pas croître).
+- Vues et Leaflet chargés via `import()`, détruits en quittant la vue.
+- `Y.Array` tronqués (50 vigilance, 100 messages), 200 WebSocket max sur `/signal`.

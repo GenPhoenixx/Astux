@@ -1,0 +1,65 @@
+# Contexte — Nuit de l'Info 2026 · Cockpit Explorateur
+
+## Rôle de Claude
+Tu es l'assistant de développement de notre équipe pendant toute la Nuit de l'Info 2026
+(du jeudi 3 décembre 2026 à 16h39 jusqu'au rendu le vendredi matin ; l'heure limite exacte est à vérifier sur nuitdelinfo.com).
+Tu réponds en français. Privilégie du code simple qui marche, et assure-toi que `main` peut toujours être déployée.
+L'architecture détaillée est dans `ARCHITECTURE.md` : c'est elle qui fait référence.
+
+## Sujet national choisi
+« L'assistance numérique d'un explorateur en conditions extrêmes », porté par Stéphane Lévin.
+Le PDF fourni porte la mention 2018, mais l'équipe confirme que c'est bien l'un des sujets de 2026.
+
+Contexte : un explorateur vit seul dans le désert du Namib (mission « Seul dans le Namib »). La température atteint +70 °C au sol et 47 °C dans l'air, avec une très faible hygrométrie.
+Il dispose de robots : **QrX16**, une mule 4x4 qui peut le ramener au camp ou à une hélisurface, et **CH2019**, un robot sentinelle qui tourne autour du camp et détecte par exemple les serpents.
+Sa vigilance baisse avec la fatigue. L'application doit donc automatiser au maximum, rester simple et lisible, et alerter clairement.
+
+On attend une application web multi-plateforme en 3 blocs :
+1. **Cockpit numérique portable**, au format smartphone : environnement, position, itinéraire, météo en temps réel et prévisions, alertes (orage imminent, serpent, risque de coup de chaleur…).
+2. **Check-list, planification, suivi** : protocoles médicaux et techniques, maintenance (panneaux solaires, éoliennes, robots, systèmes de survie, camp). Avant chaque sortie, il faut vérifier que le matériel est présent et opérationnel pour la durée et la difficulté prévues (batteries chargées, bonne connectique…), le plus automatiquement possible.
+3. **Télé-assistance vie** : vérifier automatiquement, via le téléphone, la vigilance et l'activité de l'explorateur, puis envoyer ces données au QG central « Star Command ».
+
+## Défis annexes choisis (4)
+
+| Défi | Lien | Porté par | Exigences |
+|---|---|---|---|
+| **Prends tes ailes !** (optimisation mémoire) | https://www.nuitdelinfo.com/defis/01a22c65-1a7a-7ec5-af15-6634b2c866b0 | Red Bull / hub isty Mantes | Tout le code doit rester sous **300 Mo de mémoire** pendant la visite du site. Le jury juge les techniques utilisées pour réduire la consommation mémoire. |
+| **Débranchez le serveur !** (P2P, éco-conception) | https://www.nuitdelinfo.com/defis/01a1ef0c-f62a-700e-ba82-d70f0da6c70f | AXOPEN / hub Lyon 1 la Doua | Les données échangées entre utilisateurs passent **de navigateur à navigateur (P2P)**, sans passer par notre serveur. Un back-end minimal est permis (authentification, persistance, données de référence). Il faut une vraie partie collaborative. Stockage local conseillé (IndexedDB/OPFS). Le rendu doit présenter le temps et le code gagnés, le coût d'infrastructure et les limites (modération, persistance, confiance entre pairs). |
+| **Ctrl+Alt+Lab** (IoT, jumeau numérique) | https://www.nuitdelinfo.com/defis/01a21de8-b424-7777-ba0f-f255a4769b1a | myDiL / hub EPSI Lille | Imaginer un objet connecté utile au sujet et l'intégrer au site sous forme de **jumeau numérique** qui simule des mesures réalistes, avec visualisation en temps réel. Aucun matériel n'est nécessaire. |
+| **curl-moi ça** (terminal, HTTP, back-end) | https://www.nuitdelinfo.com/defis/01a22bfb-7700-71ba-8812-1cc70aa7f82b | hub Niort Tech | Le jury teste avec `curl -sL --max-time 10 https://notre-site`. curl doit recevoir une **version texte de 80 colonnes, sans HTML**, en `text/plain; charset=utf-8`, avec le même contenu et les mêmes données que le site. Le client se détecte via `User-Agent` et `Accept`, ce qui exclut un hébergement purement statique. Il faut tester avec le vrai curl, depuis un autre réseau (certains hébergeurs bloquent les clients en ligne de commande). |
+
+## Décisions déjà prises
+- **Stack** : serveur **Go** minimal (un seul binaire avec le front embarqué) + front **Svelte 5 / Vite** + **Yjs / y-webrtc / y-indexeddb** pour le P2P. Repli possible : Node sans framework si personne ne maîtrise Go.
+- **Contradiction curl / P2P résolue ainsi** :
+  - Les mesures du jumeau numérique sont une **fonction déterministe du temps**, implémentée à l'identique en `twin.js` et `twin.go`. Navigateur et curl affichent donc les mêmes valeurs sans aucun échange.
+  - Les données saisies par les humains (check-list, tâches, alertes, vigilance, messages) circulent **en P2P** entre l'appli Explorateur et l'appli QG.
+  - Le serveur se limite à 3 rôles : servir les fichiers, assurer la signalisation WebRTC (`/signal`) et produire le rendu texte pour curl. Il peut aussi stocker un instantané facultatif de la check-list (`/api/snapshot`).
+- **Objet connecté principal (EPSI)** : la balise de sac **Tag-Q**, posée sur chaque équipement, qui remonte présence, batterie et température. S'y ajoutent la station météo « Oryx », CH2019, QrX16 et un bracelet physio.
+- **Budget mémoire visé** : moins de 200 Mo au total (serveur ≤ 20 Mo au repos, tas JS ≤ 40 Mo). Premières mesures du serveur : 7 à 10 Mo (détail dans `MEMOIRE.md`). La preuve se fait en local avec `docker run --memory=300m`.
+- **Hébergement** : **alwaysdata**, offre gratuite (1 Go de disque, 256 Mo de RAM), compte `astux`, URL https://astux.alwaysdata.net. Le site est un « programme utilisateur » qui lance le binaire Go seul, sans Docker. Le serveur écoute sur `$IP:$PORT`, fournis par alwaysdata. Fly.io (carte bancaire exigée) et Render gratuit (mise en veille, environ 1 min de réveil : le curl du jury échouerait) ont été écartés. La procédure de déploiement est dans `README.md`.
+- **Licence** : MIT (`LICENSE`). Le règlement impose une production sous licence libre et des briques libres : Go (BSD-3), Svelte, Vite et Yjs (MIT).
+
+## Règles de travail
+- Ne jamais commiter directement sur `main` : on passe par une branche courte, puis une PR relue par l'équipe. `main` doit toujours pouvoir être déployée.
+- Pas de commit ni de push sans l'accord de la personne qui pilote la session.
+- Pas de ligne `Co-Authored-By` ni d'autre mention d'IA dans les messages de commit et les descriptions de PR.
+- Avant chaque fusion et chaque déploiement : `node tests/twin-parity.mjs && (cd server && go test ./...)`. Ce test vérifie la parité Go / JS et la limite de 80 colonnes.
+- Les fichiers de contexte (`CLAUDE.md`, `ARCHITECTURE.md`, `README.md`, `MEMOIRE.md`, `P2P.md`) sont mis à jour dans la même branche que le changement qu'ils décrivent.
+
+## État actuel (3 déc., ~22h)
+- **Phase 1 « Squelette » terminée et en ligne** sur https://astux.alwaysdata.net.
+  - Le serveur Go répond `/`, `/help` et `/healthz`. Il renvoie du texte 80 colonnes à curl et le front HTML au navigateur. Les pages `/sortie`, `/taches` et `/meteo` affichent pour l'instant « en construction ».
+  - Le jumeau ne calcule qu'une mesure, `airTemp()`, en JS et en Go. Le test de parité passe sur 1 000 instants.
+  - Le front Svelte propose le choix du rôle (Explorateur / QG) et une vue Cockpit qui affiche la température de l'air. La vue Star Command est vide.
+  - Un Dockerfile multi-étapes produit une image `scratch` : 7,1 Mo sous `--memory=300m`.
+- **Pas encore fait** : `signal.go`, `snapshot.go`, Yjs / P2P (`p2p.js` est vide), les alertes (`alerts.js` est vide), les autres capteurs du jumeau, `P2P.md` et la fiche Tag-Q.
+- **Écarts déjà intégrés dans ARCHITECTURE.md** : le hash du jumeau a besoin d'un `>>> 0` final. `clock.js` s'appelle `clock.svelte.js`, car Svelte 5 l'impose pour une rune hors composant.
+- **Environnement local** : Go est installé dans `~/.local/go`, sans droits root (ajouter `$HOME/.local/go/bin` au `PATH`). Node 20.19. Pour utiliser Docker, l'utilisateur doit appartenir au groupe `docker`.
+- **Encore inconnus** : la taille de l'équipe et les compétences de chacun (la répartition proposée suppose 4 personnes), et l'heure limite de rendu.
+
+## Prochaine étape
+Phase 2 (21h – 0h), à mener en parallèle, rôles A à D décrits dans `ARCHITECTURE.md` §10 :
+- **A, serveur** : `signal.go` (protocole y-webrtc, 200 WebSocket au maximum, ping plus fréquent que la coupure à 60 s du proxy alwaysdata) et `snapshot.go`.
+- **B, cockpit** : vue Cockpit complète, composants `Jauge` et `Alerte`, `alerts.js` à 3 niveaux.
+- **C, P2P** : `p2p.js` (Y.Doc, y-webrtc vers `/signal`, y-indexeddb), synchronisation entre deux onglets, Star Command.
+- **D, jumeau** : les autres capteurs (sol, hygrométrie, vent, Tag-Q, CH2019) en JS et en Go avec la parité, page texte `/meteo`, `MEMOIRE.md` et la fiche Tag-Q.
