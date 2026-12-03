@@ -60,7 +60,7 @@ Le serveur ne relaie jamais le contenu Yjs. Les mesures du jumeau ne circulent s
 
 **Repli si personne ne maîtrise Go :** `node:http` + `ws`, le serveur de signalisation de y-webrtc et un rendu texte en JS. Cela coûte environ 40 Mo de plus, ce qui reste très loin de 300 Mo.
 
-**À proscrire :** framework back lourd, base de données côté serveur, bibliothèque de graphiques complète (les mini-courbes sont dessinées en SVG à la main), plusieurs polices web.
+**À proscrire :** framework back lourd, base de données côté serveur, bibliothèque de graphiques complète (les mini-courbes sont dessinées en SVG à la main), plus de deux familles de polices (le design utilise IBM Plex Sans Condensed et IBM Plex Mono, auto-hébergées), polices chargées depuis un CDN.
 
 ## 4. Serveur Go
 
@@ -139,7 +139,9 @@ L'utilisateur choisit son rôle à l'ouverture : **Explorateur** ou **QG**. Les 
 
 **Vigilance :** toutes les N minutes (5 en démo), un rond apparaît à un endroit aléatoire et on mesure le temps de réaction. Le score combine la moyenne glissante des temps de réaction, l'activité mesurée par l'accéléromètre et les tests manqués. Deux tests manqués d'affilée déclenchent une alerte Danger.
 
-**Ergonomie pour un utilisateur fatigué :** police système, texte ≥ 18 px, boutons ≥ 56 px, mode nuit rouge sur noir, une action principale par écran, appui long pour confirmer les actions irréversibles.
+**Ergonomie pour un utilisateur fatigué :** texte courant ≥ 17 px, zones tactiles ≥ 44 px (64 px pour SOS et danger), mode nuit rouge sur noir, une action principale par écran, appui long pour confirmer les actions irréversibles. Le cockpit n'affiche que ce qui demande une action (gestion par exception).
+
+**Design :** direction « Relevé » (fond clair lisible en plein soleil, courbes de niveau, filets, chiffres en mono, orange = attention). La référence visuelle est `design/DESIGN.md`, avec les variables `design/tokens.css` et les maquettes HTML `design/maquettes/`.
 
 ## 6. Jumeau numérique
 
@@ -254,7 +256,7 @@ Ces valeurs sont des cibles, pas des mesures.
 3. Vues et Leaflet chargés via `import()` dynamique, puis détruits quand on quitte la vue.
 4. Nettoyage systématique dans `onDestroy` (`clearInterval`, `removeEventListener`, fermeture des connexions) et une seule horloge globale.
 5. Carte : zoom borné, zone limitée au Namib, `keepBuffer` réduit.
-6. Icônes en SVG inline, aucune image bitmap, police système.
+6. Icônes et courbes de niveau en SVG inline, aucune image bitmap, deux polices Plex en woff2 auto-hébergées (sous-ensemble latin, 5 fichiers au maximum).
 7. Serveur : front embarqué dans le binaire, `GOMEMLIMIT`, taille des corps de requête plafonnée, image Docker `scratch`.
 
 **Preuves à fournir au jury :** exécution avec `docker run --memory=300m`, deux heap snapshots pris à 30 min d'intervalle (la mémoire ne doit pas croître), captures de `docker stats` sous charge, et une comparaison avant/après dans `MEMOIRE.md`.

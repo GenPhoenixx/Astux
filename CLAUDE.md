@@ -37,6 +37,7 @@ On attend une application web multi-plateforme en 3 blocs :
 - **Objet connecté principal (EPSI)** : la balise de sac **Tag-Q**, posée sur chaque équipement, qui remonte présence, batterie et température. S'y ajoutent la station météo « Oryx », CH2019, QrX16 et un bracelet physio.
 - **Budget mémoire visé** : moins de 200 Mo au total (serveur ≤ 20 Mo au repos, tas JS ≤ 40 Mo). Premières mesures du serveur : 7 à 10 Mo (détail dans `MEMOIRE.md`). La preuve se fait en local avec `docker run --memory=300m`.
 - **Hébergement** : **alwaysdata**, offre gratuite (1 Go de disque, 256 Mo de RAM), compte `astux`, URL https://astux.alwaysdata.net. Le site est un « programme utilisateur » qui lance le binaire Go seul, sans Docker. Le serveur écoute sur `$IP:$PORT`, fournis par alwaysdata. Fly.io (carte bancaire exigée) et Render gratuit (mise en veille, environ 1 min de réveil : le curl du jury échouerait) ont été écartés. La procédure de déploiement est dans `README.md`.
+- **Design** : direction « Relevé », validée par l'équipe. Fond clair, courbes de niveau, filets, IBM Plex Sans Condensed + IBM Plex Mono, orange = attention, mode nuit rouge sur noir. Le cockpit n'affiche que ce qui demande une action. Toute vue Svelte suit `design/DESIGN.md` (variables `design/tokens.css`, maquettes `design/maquettes/`). Pas de cartes arrondies « lisses ».
 - **Licence** : MIT (`LICENSE`). Le règlement impose une production sous licence libre et des briques libres : Go (BSD-3), Svelte, Vite et Yjs (MIT).
 
 ## Règles de travail
