@@ -52,11 +52,13 @@ On attend une application web multi-plateforme en 3 blocs :
 - **Phase 1 « Squelette » terminée et en ligne** sur https://astux.alwaysdata.net.
   - Le serveur Go répond `/`, `/help` et `/healthz`. Il renvoie du texte 80 colonnes à curl et le front HTML au navigateur. La page `/taches` affiche pour l'instant « en construction ».
   - Phase 1 : le jumeau ne calculait que `airTemp()` (voir la ligne « Jumeau IoT » ci-dessous pour la suite).
-- **Jumeau IoT (branches `feat/tagq` puis `feat/balises-oryx`)** : deux objets fonctionnent de bout en bout, avec une parité Go / JS champ par champ sur 1 500 instants (dont 30 jours, pour croiser orages et vents de sable).
+- **Jumeau IoT (branches `feat/tagq`, `feat/balises-oryx` puis `feat/robots-bracelet`)** : les cinq objets fonctionnent de bout en bout, avec une parité Go / JS champ par champ sur 1 548 instants (dont 30 jours, et des instants pris dans des serpents et des malaises). Fiches pour le jury EPSI : `docs/objets.md`.
   - **Balises GPS B1 à B6** : `balises(t)` en JS, `Balises(t)` en Go (`server/twin/balises.go`). Conforme à ARCHITECTURE.md §6 : seuil de 10 m, alerte sous 30 %, autonomie en minutes, pas de température. curl : `/sortie` (tableau complet) et `/` (balises en attention, les autres regroupées).
   - **Station Oryx** : `station(t)` en JS, `Station(t)` en Go (`server/twin/station.go`) : air, sol, humidité, vent, rafales et direction, pression et tendance sur 3 h, min / max du jour, risque de coup de chaleur, prochain orage et prochain vent de sable. curl : `/meteo` (avec prévision ASCII sur 24 h) et `/` (bloc météo et alertes météo).
-  - Côté navigateur, deux composants de test (`web/src/components/Station.svelte` et `Balises.svelte`) dans le cockpit, que l'IHM remplacera.
-  - Restent à faire : CH2019, QrX16, bracelet physio.
+  - **CH2019** (`ch2019(t)` / `CH2019(t)`, `server/twin/robots.go`) : ronde, recharge, détection de serpent (Danger). **QrX16** (`qrx16(t)` / `QrX16(t)`) : missions puits / hélisurface, charge, heure de retour. curl : `/robots` et ligne ROBOTS de `/`.
+  - **Bracelet physio** (`bracelet(t)` / `Bracelet(t)`, `server/twin/bracelet.go`) : fréquence cardiaque, peau, activité, risque, malaise (Danger). curl : `/sante` et bloc EXPLORATEUR de `/`.
+  - **Mode démo** : `?demo=orage|sable|serpent|malaise` (navigateur et curl) avance l'horloge au prochain événement (`prochain()` / `Prochain()`, décalage appliqué dans `clock.svelte.js`).
+  - Côté navigateur, quatre composants de test (`web/src/components/Station.svelte`, `Balises.svelte`, `Robots.svelte`, `Bracelet.svelte`) dans le cockpit, que l'IHM remplacera.
   - Le front Svelte propose le choix du rôle (Explorateur / QG) et une vue Cockpit qui affiche la température de l'air. La vue Star Command est vide.
   - Un Dockerfile multi-étapes produit une image `scratch` : 7,1 Mo sous `--memory=300m`.
 - **Serveur phase 2** : signalisation y-webrtc (`/signal`) et snapshot facultatif (`/api/snapshot`) implémentés. Restent à faire : Yjs / P2P (`p2p.js` est vide), les alertes (`alerts.js` est vide), `P2P.md` et les fiches balise GPS et station Oryx.
@@ -70,4 +72,4 @@ Phase 2, rôles A à D décrits dans `ARCHITECTURE.md` §10 :
 - **A, serveur (Lillian)** : terminé — `signal.go` (`/signal`, protocole y-webrtc, 200 WebSocket au maximum, ping toutes les 25 s) et `snapshot.go` (`/api/snapshot`).
 - **B, IHM (Meriem, Anaïs)** : vue Cockpit complète, composants `Jauge` et `Alerte`, `alerts.js` à 3 niveaux.
 - **C, P2P (Alexandre)** : `p2p.js` (Y.Doc, y-webrtc vers `/signal`, y-indexeddb), synchronisation entre deux onglets, Star Command.
-- **D, IoT / jumeau (Martin)** : les autres capteurs (sol, hygrométrie, vent, pression, balises GPS : position et batterie) en JS et en Go avec la parité, page texte `/meteo`, `MEMOIRE.md` et la fiche balise GPS.
+- **D, IoT / jumeau (Martin)** : les 5 objets, le mode démo et les fiches (`docs/objets.md`) sont faits. Reste : aider l'IHM à brancher `balises()`, `station()`, `ch2019()`, `qrx16()` et `bracelet()` dans les widgets, et les mesures mémoire de `MEMOIRE.md`.

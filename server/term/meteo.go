@@ -62,14 +62,7 @@ func alertesMeteo(m twin.Meteo, now time.Time) []string {
 }
 
 func alertes(b *strings.Builder, m twin.Meteo, now time.Time) {
-	b.WriteString(" ALERTES\n")
-	l := alertesMeteo(m, now)
-	if len(l) == 0 {
-		b.WriteString("   Aucune alerte météo.\n")
-	}
-	for _, a := range l {
-		b.WriteString("   " + a + "\n")
-	}
+	listeAlertes(b, alertesMeteo(m, now), "Aucune alerte météo.")
 }
 
 // meteo : page /meteo, mesures, journée et prévision de l'air sur 24 h.
@@ -84,23 +77,23 @@ func meteo(b *strings.Builder, now time.Time) {
 	b.WriteString(Line('-') + "\n")
 	alertes(b, m, now)
 	b.WriteString(Line('-') + "\n")
-	prevision(b, t)
+	graphe(b, " PRÉVISION AIR 24 H (°C)", t, twin.AirTemp, 20, 5)
 	b.WriteString(" Mesures calculées par le jumeau numérique de la station Oryx.\n")
 	footer(b)
 }
 
-// prevision : air de l'heure en cours à +23 h, une colonne de 3 caractères par
-// heure, 6 lignes de 5 °C (20 à 45 °C et plus).
-func prevision(b *strings.Builder, t int64) {
-	base := t - t%3600
+// graphe : valeur de f de l'heure en cours à +23 h, une colonne de 3
+// caractères par heure, 6 lignes de pas « step » à partir de « base ».
+func graphe(b *strings.Builder, titre string, t int64, f func(int64) float64, base, step float64) {
+	start := t - t%3600
 	var v [24]float64
 	for i := range v {
-		v[i] = twin.AirTemp(base + int64(i)*3600)
+		v[i] = f(start + int64(i)*3600)
 	}
-	b.WriteString(" PRÉVISION AIR 24 H (°C)\n")
+	b.WriteString(titre + "\n")
 	for r := 5; r >= 0; r-- {
-		seuil := 20 + float64(r)*5
-		row := fmt.Sprintf("   %2.0f |", seuil)
+		seuil := base + float64(r)*step
+		row := fmt.Sprintf("  %3.0f |", seuil)
 		for _, x := range v {
 			if x >= seuil {
 				row += " ##"
@@ -113,7 +106,7 @@ func prevision(b *strings.Builder, t int64) {
 	b.WriteString("      +" + strings.Repeat("---", 24) + "\n")
 	labels := "       "
 	for i := 0; i < 24; i += 3 {
-		h := time.Unix(base+int64(i)*3600, 0).In(Namib).Hour()
+		h := time.Unix(start+int64(i)*3600, 0).In(Namib).Hour()
 		labels += Pad(fmt.Sprintf("%02dh", h), 9)
 	}
 	b.WriteString(strings.TrimRight(labels, " ") + "\n")

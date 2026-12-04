@@ -8,10 +8,14 @@ import (
 )
 
 type parityCase struct {
-	T       int64    `json:"t"`
-	Air     float64  `json:"air"`
-	Balises []Balise `json:"balises"`
-	Station Meteo    `json:"station"`
+	T       int64            `json:"t"`
+	Air     float64          `json:"air"`
+	Balises []Balise         `json:"balises"`
+	Station Meteo            `json:"station"`
+	CH2019  Sentinelle       `json:"ch2019"`
+	QrX16   Mule             `json:"qrx16"`
+	Physio  Physio           `json:"bracelet"`
+	Demo    map[string]int64 `json:"demo"`
 }
 
 func loadParity(t *testing.T) []parityCase {
@@ -79,6 +83,51 @@ func TestParityStationJS(t *testing.T) {
 	}
 	if fails > 0 {
 		t.Fatalf("%d/%d divergences Go/JS sur la station", fails, len(cases))
+	}
+}
+
+// TestParityObjetsJS compare CH2019, QrX16, le bracelet et le mode démo à twin.js.
+func TestParityObjetsJS(t *testing.T) {
+	cases := loadParity(t)
+	fails := 0
+	for _, c := range cases {
+		demo := map[string]int64{}
+		for _, k := range Demos {
+			demo[k] = Prochain(k, c.T)
+		}
+		ch, q, p := CH2019(c.T), QrX16(c.T), Bracelet(c.T)
+		if ch != c.CH2019 || q != c.QrX16 || p != c.Physio || !reflect.DeepEqual(demo, c.Demo) {
+			fails++
+			if fails <= 5 {
+				t.Errorf("t=%d :\n Go %+v %+v %+v %v\n JS %+v %+v %+v %v",
+					c.T, ch, q, p, demo, c.CH2019, c.QrX16, c.Physio, c.Demo)
+			}
+		}
+	}
+	if fails > 0 {
+		t.Fatalf("%d/%d divergences Go/JS sur les robots et le bracelet", fails, len(cases))
+	}
+}
+
+func TestObjetsRange(t *testing.T) {
+	for s := int64(1796256000); s < 1796256000+14*86400; s += 61 {
+		ch, q, p := CH2019(s), QrX16(s), Bracelet(s)
+		if ch.Battery < 25 || ch.Battery > 100 || ch.Dist > 75 || ch.Next < 0 || ch.Next > 180 {
+			t.Fatalf("t=%d : CH2019 hors plage %+v", s, ch)
+		}
+		if q.Battery < 40 || q.Battery > 100 || q.Dist > 3100 || q.Charge < 0 || q.Charge > 80 ||
+			(q.Etat == "camp") != (q.Retour == 0) {
+			t.Fatalf("t=%d : QrX16 hors plage %+v", s, q)
+		}
+		if p.FC < 40 || p.FC > 150 || p.Peau < 31 || p.Peau > 39.5 || p.Battery < 25 || p.Battery > 100 ||
+			(p.Malaise.Start != 0) != (p.Risque == 2) {
+			t.Fatalf("t=%d : bracelet hors plage %+v", s, p)
+		}
+	}
+	for _, k := range Demos {
+		if s := Prochain(k, 1796256000); s <= 1796256000 {
+			t.Fatalf("mode démo %s : aucun événement trouvé", k)
+		}
 	}
 }
 

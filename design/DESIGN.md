@@ -17,7 +17,7 @@ Un **relevé de terrain**. Fond clair lisible en plein soleil, courbes de niveau
 - deux polices : IBM Plex Sans Condensed (texte) et IBM Plex Mono (chiffres, heures, coordonnées).
 
 Périmètre (décision du 4 déc.) :
-- objets connectés : les **balises GPS** B1 à B6 (position + batterie), une par équipement de sortie, la **station météo Oryx**, les robots **CH2019** / **QrX16** et le **bracelet physio** (le sujet les mentionne ; décision de Martin du 4 déc., les maquettes restent à compléter) ;
+- objets connectés : les **balises GPS** B1 à B6 (position + batterie), une par équipement de sortie, la **station météo Oryx**, les robots **CH2019** / **QrX16** et le **bracelet physio** (le sujet les mentionne ; décision de Martin du 4 déc., les maquettes restent à compléter ; données disponibles : `ch2019(t)`, `qrx16(t)`, `bracelet(t)` dans `twin.js`, voir `docs/objets.md`) ;
 - pas de score de vigilance.
 
 À ne pas faire :
