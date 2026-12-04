@@ -10,10 +10,14 @@ import (
 // Aucune page texte ne doit dépasser 80 colonnes (défi curl-moi ça).
 func TestWidth80(t *testing.T) {
 	now := time.Date(2026, 12, 3, 21, 14, 0, 0, Namib)
-	for _, p := range []string{"/", "/help", "/sortie", "/taches", "/meteo", "/robots", "/sante", "/inconnue"} {
+	for _, p := range []string{"/", "/help", "/sortie", "/taches", "/meteo", "/robots", "/sante", "/demo", "/inconnue"} {
 		for _, demo := range []string{"", "orage", "sable", "serpent", "malaise"} {
 			var b strings.Builder
-			Render(&b, p, now, demo)
+			d := DemoDe(demo, now)
+			if demo == "serpent" {
+				d.Until = now.Unix() + 480 // simulation partagée
+			}
+			Render(&b, p, now, d)
 			for i, l := range strings.Split(b.String(), "\n") {
 				if n := utf8.RuneCountInString(l); n > Width {
 					t.Errorf("%s (demo %q) ligne %d : %d colonnes", p, demo, i+1, n)

@@ -72,6 +72,8 @@ Le serveur a trois rôles : servir le front, mettre les pairs en relation et ré
 | `/assets/*` | GET | Fichiers Vite, `Cache-Control: immutable` | Embarqués via `embed.FS` |
 | `/signal` | WebSocket (GET) | Signalisation y-webrtc (subscribe/publish par salle) | 200 connexions max, messages de 64 Ko max |
 | `/api/snapshot` | PUT / GET | Dernier instantané JSON de la check-list | Facultatif, en mémoire, objet JSON plafonné à 64 Ko |
+| `/demo` | POST | Simulation partagée pour curl (`evenement=serpent`…), répond par le cockpit texte simulé | Réglage de démo du jumeau, en mémoire, 8 min, corps ≤ 1 Ko |
+| `/api/demo` | GET / POST | Même simulation pour le site (JSON `{kind, offset, until}`) | Relu toutes les 10 s par le site |
 | `/healthz` | GET | `ok` + RSS du processus | Sert aussi de preuve mémoire |
 | `/help` | GET | Aide en texte sur les routes curl | Pour le jury Niort Tech |
 
@@ -178,6 +180,7 @@ Le sujet mentionne explicitement les robots et « quelques paramètres physiolog
 - QrX16 (`qrx16(t)` / `QrX16(t)`) : départs possibles à 6 h et 17 h (70 % chacun) vers le puits (2,5 km) ou l'hélisurface (3 km) ; 45 min d'aller, 1 h de chargement (40 à 80 kg), 45 min de retour. Batterie : 14 à 18 points par heure selon la charge, recharge de 20 points par heure au camp.
 - Bracelet (`bracelet(t)` / `Bracelet(t)`) : fréquence cardiaque selon l'activité du planning (sommeil, repos, marche, travail) et la chaleur de l'air, température cutanée ; risque modéré dès 115 bpm ou 37 °C, élevé dès 130 bpm ou 38 °C. Malaise : 12 % de chances par jour entre 13 h et 16 h, pendant 20 min (Danger). Batterie rechargée chaque soir à 21 h.
 - **Mode démo** : `?demo=orage|sable|serpent|malaise`, dans le navigateur comme dans curl, avance l'horloge à 1 min après le début du prochain événement de ce type (`prochain(kind, t)` / `Prochain`). Navigateur et curl partent de la même seconde, donc tombent au même instant.
+- **Simuler un dépassement (partagé)** : `curl -d evenement=serpent <site>/demo` (ou `orage`, `sable`, `malaise`, `stop`), ou le bouton « Simuler un dépassement » du site (`POST /api/demo`), avance l'horloge de tous les écrans au prochain événement pendant 8 min. Le serveur garde seulement ce réglage en mémoire (`server/demo.go`) ; le site le relit toutes les 10 s (`GET /api/demo`), si bien que l'action faite dans le terminal se voit sur le site, et inversement.
 
 **Parité Go / JS :** le hash n'utilise que des entiers 32 bits (`Math.imul` et `>>> 0` en JS, `uint32` en Go), et les valeurs sont arrondies à 0,1 avant affichage. Un test compare les deux implémentations champ par champ sur 1 548 instants (2 jours serrés, 30 jours espacés, et des instants pris dans des serpents et des malaises), mode démo compris.
 
@@ -240,9 +243,10 @@ Maquette (valeurs d'exemple) :
 | `/meteo` | Mesures + prévision 24 h sous forme de mini-graphique ASCII |
 | `/robots` | CH2019 (ronde, batterie, serpent) et QrX16 (mission, charge, retour) |
 | `/sante` | Bracelet physio : fréquence cardiaque, peau, risque, courbe 24 h |
-| `/help` | Liste des chemins et options (`?format=txt`, `?demo=…`) |
+| `/demo` | Simuler un dépassement : mode d'emploi, état ; `POST` pour lancer |
+| `/help` | Liste des chemins et options (`?format=txt`, `?demo=…`, `curl -d`) |
 
-Toutes les pages acceptent `?demo=orage|sable|serpent|malaise` (voir §6, mode démo) : une ligne « MODE DÉMO » s'affiche en tête.
+Toutes les pages acceptent `?demo=orage|sable|serpent|malaise` (voir §6, mode démo) : une ligne « MODE DÉMO » s'affiche en tête. La page `/demo` explique la simulation partagée, lancée par `curl -d evenement=serpent <site>/demo` (palier « interaction » du défi : l'état change, visible côté terminal et côté site) ; une ligne « SIMULATION » s'affiche alors en tête de toutes les pages. La racine commence par le propos de l'appli en trois lignes et se termine par la liste des commandes.
 
 **Règles de rendu**
 - Un package Go `term` fournit `line()`, `title()`, `bar(valeur, max, largeur)` et `pad()`. Les largeurs se comptent en runes et non en octets, car les lettres accentuées occupent 2 octets.
@@ -286,6 +290,7 @@ Astux/
 │   ├── dist/               # build Vite (généré, non versionné sauf .gitkeep)
 │   ├── signal.go           # signalisation y-webrtc (WebSocket)
 │   ├── snapshot.go         # PUT/GET /api/snapshot, en mémoire
+│   ├── demo.go             # simulation partagée : POST /demo (curl), /api/demo (site)
 │   ├── twin/
 │   │   ├── twin.go         # hash, bruit, air (même formule que twin.js)
 │   │   ├── station.go      # station météo Oryx et événements

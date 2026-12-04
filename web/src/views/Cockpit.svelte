@@ -9,6 +9,7 @@
   import Liaison from '../components/Liaison.svelte';
   import Messages from '../components/Messages.svelte';
   import Robots from '../components/Robots.svelte';
+  import Simulateur from '../components/Simulateur.svelte';
   import Station from '../components/Station.svelte';
 
   let { onquit } = $props();
@@ -33,8 +34,8 @@
 
   <div class="cartes">
     <Liaison cible="qg" />
-    {#if demo}
-      <p class="tag info demo">Mode démo : horloge avancée au prochain {demo.kind}</p>
+    {#if demo.kind}
+      <p class="tag info demo">Simulation : prochain {demo.kind}{demo.until ? ', pour tous les écrans' : ''}</p>
     {/if}
     <Alerte now={clock.now} />
     <Station now={clock.now} />
@@ -42,6 +43,7 @@
     <Balises now={clock.now} />
     <Robots now={clock.now} />
     <Messages destinataire="qg" max={3} />
+    <Simulateur />
   </div>
 </main>
 

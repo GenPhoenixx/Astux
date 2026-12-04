@@ -9,6 +9,7 @@
   import Liaison from '../components/Liaison.svelte';
   import Messages from '../components/Messages.svelte';
   import Robots from '../components/Robots.svelte';
+  import Simulateur from '../components/Simulateur.svelte';
   import Station from '../components/Station.svelte';
 
   let { onquit } = $props();
@@ -35,7 +36,7 @@
     <div class="bar">
       <h2>Tableau de bord</h2>
       <div class="bar-r">
-        {#if demo}<span class="tag info">mode démo · {demo.kind}</span>{/if}
+        {#if demo.kind}<span class="tag info">simulation · {demo.kind}</span>{/if}
         <span class="sub">mesures simulées par le jumeau numérique</span>
         <button onclick={onquit}>Changer de rôle</button>
       </div>
@@ -48,6 +49,7 @@
       <Station now={clock.now} />
       <Bracelet now={clock.now} />
       <Robots now={clock.now} />
+      <Simulateur />
       <Balises now={clock.now} />
     </div>
 

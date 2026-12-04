@@ -66,6 +66,9 @@ func newMux() *http.ServeMux {
 	mux.HandleFunc("GET /signal", signalHandler)
 	mux.HandleFunc("GET /api/snapshot", snapshotHandler)
 	mux.HandleFunc("PUT /api/snapshot", snapshotHandler)
+	mux.HandleFunc("GET /api/demo", demoAPI)
+	mux.HandleFunc("POST /api/demo", demoAPI)
+	mux.HandleFunc("POST /demo", demoTexte)
 	mux.HandleFunc("GET /{path...}", root) // gère aussi /help (texte ou HTML)
 	return mux
 }
@@ -101,7 +104,8 @@ func root(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		var buf bytes.Buffer
-		ok := term.Render(&buf, r.URL.Path, time.Now(), r.URL.Query().Get("demo"))
+		now := time.Now()
+		ok := term.Render(&buf, r.URL.Path, now, demoDe(r, now))
 		if !ok {
 			w.WriteHeader(http.StatusNotFound)
 		}

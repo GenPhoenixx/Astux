@@ -14,17 +14,38 @@ var Namib = time.FixedZone("CAT", 2*3600)
 
 var jours = [...]string{"dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."}
 
+// Demo : horloge du jumeau avancée pour montrer un événement (« simuler un
+// dépassement »). Kind vide : temps réel.
+type Demo struct {
+	Kind   string `json:"kind"`   // orage, sable, serpent, malaise
+	Offset int64  `json:"offset"` // secondes ajoutées à l'heure réelle
+	Until  int64  `json:"until"`  // fin de la simulation partagée (s Unix) ; 0 pour ?demo=
+}
+
+// DemoDe avance l'horloge jusqu'à 1 min après le début du prochain événement
+// kind (twin.Prochain). Renvoie Demo{} si kind n'est pas un événement connu.
+func DemoDe(kind string, now time.Time) Demo {
+	s := twin.Prochain(kind, now.Unix())
+	if s == 0 {
+		return Demo{}
+	}
+	return Demo{Kind: kind, Offset: s + 60 - now.Unix()}
+}
+
 // Render écrit la page texte correspondant à path. Renvoie false si la page
-// n'existe pas (l'appelant envoie alors un 404).
-//
-// demo (paramètre ?demo=) : si c'est un événement connu (twin.Demos), l'horloge
-// est avancée jusqu'à 1 min après le début du prochain événement de ce type.
-func Render(w io.Writer, path string, now time.Time, demo string) bool {
+// n'existe pas (l'appelant envoie alors un 404). d : simulation en cours
+// (?demo= de la requête, ou simulation partagée lancée par /demo).
+func Render(w io.Writer, path string, now time.Time, d Demo) bool {
 	var b strings.Builder
-	if s := twin.Prochain(demo, now.Unix()); s > 0 {
-		avance := (s + 60 - now.Unix()) / 60
-		now = time.Unix(s+60, 0)
-		fmt.Fprintf(&b, " MODE DÉMO : prochain %s, horloge avancée de %s\n", demo, duree(avance))
+	reel := now
+	if d.Kind != "" {
+		now = now.Add(time.Duration(d.Offset) * time.Second)
+		if d.Until > 0 {
+			fmt.Fprintf(&b, " SIMULATION : %s, pour tous jusqu'à %s (heure réelle) - voir /demo\n",
+				d.Kind, hm(d.Until))
+		} else {
+			fmt.Fprintf(&b, " MODE DÉMO : prochain %s, horloge avancée de %s\n", d.Kind, duree(d.Offset/60))
+		}
 	}
 	switch strings.TrimSuffix(path, "/") {
 	case "":
@@ -39,6 +60,8 @@ func Render(w io.Writer, path string, now time.Time, demo string) bool {
 		robots(&b, now)
 	case "/sante":
 		sante(&b, now)
+	case "/demo":
+		demoPage(&b, now, reel, d)
 	case "/taches":
 		header(&b, now)
 		fmt.Fprintf(&b, " %s : page en construction (phase 2).\n", path)
@@ -64,12 +87,16 @@ func header(b *strings.Builder, now time.Time) {
 
 func footer(b *strings.Builder) {
 	b.WriteString(Line('-') + "\n")
-	b.WriteString(" Autres vues : curl <site>/sortie  /meteo  /robots  /sante  /taches  /help\n")
+	b.WriteString(" Autres vues : curl <site>/sortie  /meteo  /robots  /sante  /demo  /help\n")
 	b.WriteString(Line('=') + "\n")
 }
 
 func cockpit(b *strings.Builder, now time.Time) {
 	header(b, now)
+	b.WriteString(" Assistance numérique d'un explorateur seul dans le désert du Namib : météo,\n")
+	b.WriteString(" alertes, matériel, robots et santé, calculés en direct par un jumeau\n")
+	b.WriteString(" numérique et partagés avec le QG Star Command. Même contenu que le site.\n")
+	b.WriteString(Line('-') + "\n")
 	t := now.Unix()
 	m := twin.Station(t)
 	c, q, p := twin.CH2019(t), twin.QrX16(t), twin.Bracelet(t)
@@ -101,7 +128,18 @@ func cockpit(b *strings.Builder, now time.Time) {
 	}
 	b.WriteString(Line('-') + "\n")
 	robotsBloc(b, c, q)
-	footer(b)
+	commandes(b)
+}
+
+// commandes : liste des commandes, en pied de la page d'accueil.
+func commandes(b *strings.Builder) {
+	b.WriteString(Line('-') + "\n")
+	b.WriteString(" COMMANDES   curl -sL <site>/<page>\n")
+	b.WriteString("   /sortie   check-list de sortie     /robots   robots CH2019 et QrX16\n")
+	b.WriteString("   /meteo    météo et prévision 24 h  /sante    bracelet de l'explorateur\n")
+	b.WriteString("   /taches   tâches du jour           /help     aide et options\n")
+	b.WriteString("   /demo     simuler un dépassement : curl -d evenement=serpent <site>/demo\n")
+	b.WriteString(Line('=') + "\n")
 }
 
 // sortie : check-list complète d'après les balises GPS B1 à B6.
@@ -180,13 +218,18 @@ func help(b *strings.Builder) {
    /meteo       station Oryx : mesures, alertes, prévision 24 h (ASCII)
    /robots      CH2019 (sentinelle, serpents) et QrX16 (mule, missions)
    /sante       bracelet physio : fréquence cardiaque, peau, risque
+   /demo        simuler un dépassement (orage, sable, serpent, malaise)
    /healthz     état du serveur et mémoire (RSS)
    /help        cette aide
 
  Options :
    ?format=txt  force le texte     ?format=html  force le HTML
    ?demo=orage  avance l'horloge au prochain orage (aussi : sable,
-                serpent, malaise), pour montrer les alertes
+                serpent, malaise), pour cette requête seulement
+
+ Action (modifie l'état, visible aussi sur le site en moins de 10 s) :
+   curl -d evenement=serpent <site>/demo    simule un serpent pour tous
+   curl -d evenement=stop <site>/demo       retour au temps réel
 
  Exemple :
    curl -sL --max-time 10 <site>/sortie
