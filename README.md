@@ -24,6 +24,8 @@ https://astux.alwaysdata.net : HTML pour un navigateur, texte 80 colonnes pour c
 ```sh
 curl -sL --max-time 10 https://astux.alwaysdata.net          # cockpit
 curl -sL --max-time 10 https://astux.alwaysdata.net/help     # aide et liste des vues
+curl -sL --max-time 10 https://astux.alwaysdata.net/robots   # CH2019 et QrX16
+curl -sL "https://astux.alwaysdata.net/?demo=serpent"        # mode démo : prochain serpent
 curl -s https://astux.alwaysdata.net/healthz                 # état + mémoire (RSS)
 ```
 

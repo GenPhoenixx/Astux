@@ -135,7 +135,7 @@ L'utilisateur choisit son rôle à l'ouverture : **Explorateur** ou **QG**. Les 
 |---|---|---|
 | Info | Tâche bientôt due, orage prévu dans les 6 h | Badge discret |
 | Attention | Indice de chaleur élevé, tâche en retard, balise sous 30 % ou à plus de 10 m du sac | Bandeau orange + vibration courte |
-| Danger | Orage ou vent de sable imminent (station météo), serpent détecté par CH2019, SOS | Plein écran rouge + son + vibration longue + envoi immédiat au QG |
+| Danger | Orage ou vent de sable imminent (station météo), serpent détecté par CH2019, malaise suspecté (bracelet), SOS | Plein écran rouge + son + vibration longue + envoi immédiat au QG |
 
 **Télé-assistance :** le QG suit la position GPS du téléphone, les alertes et leurs acquittements, et peut écrire à l'explorateur. Le score de vigilance (test de réflexes, accéléromètre) est abandonné : concept jugé trop flou par l'équipe (4 déc.).
 
@@ -157,7 +157,7 @@ Le jumeau est une fonction pure `mesure(capteur, t)`. À la même seconde, le na
 | Mule QrX16 | Position, batterie, charge | Cockpit, retour automatique au camp |
 | Bracelet physio | Fréquence cardiaque, température cutanée | Indice de coup de chaleur, télé-assistance |
 
-Le sujet mentionne explicitement les robots et « quelques paramètres physiologiques » : les cinq objets restent dans le périmètre (décision du 4 déc., qui annule la réduction à deux objets). Ils sont ajoutés un par un, dans cet ordre : balises GPS, station Oryx, puis robots et bracelet. Les balises GPS sont l'objet à mettre en avant devant le jury EPSI : elles répondent directement à la question du sujet « le matériel est-il présent et en état pour la durée de la sortie ? ».
+Le sujet mentionne explicitement les robots et « quelques paramètres physiologiques » : les cinq objets restent dans le périmètre (décision du 4 déc., qui annule la réduction à deux objets). Ils ont été ajoutés un par un, dans cet ordre : balises GPS, station Oryx, puis robots et bracelet ; les cinq fonctionnent de bout en bout. Fiches détaillées pour le jury : `docs/objets.md`. Les balises GPS sont l'objet à mettre en avant devant le jury EPSI : elles répondent directement à la question du sujet « le matériel est-il présent et en état pour la durée de la sortie ? ».
 
 **Modèle des mesures**
 - Cycle jour/nuit : sinusoïde sur 24 h en heure de Namibie (UTC+2), minimum vers 3 h, maximum vers 15 h. L'air varie d'environ 20 °C la nuit à 45 °C l'après-midi, le sol monte jusqu'à 70 °C.
@@ -167,9 +167,13 @@ Le sujet mentionne explicitement les robots et « quelques paramètres physiolog
 - Bruit : hash entier déterministe de `(seed, capteur, ⌊t / 10 s⌋)`, interpolé pour éviter les sauts.
 - Batteries : décharge linéaire depuis la dernière recharge, recharge solaire en journée pour le camp.
 - Balises GPS (`balises(t)` / `Balises(t)`) : le sac (B1) est au camp (-24.73412, 15.29285). Avec l'explorateur, la position flotte de ±2 m. Toutes les 30 minutes, chaque objet sauf le sac a 8 % de chances d'avoir été oublié à la tente, aux panneaux ou à l'abri (30 à 55 m). Au-delà de 10 m, la balise passe en attention. La batterie perd 9 points par heure (100 % tiennent 11 h) et est rechargée selon un cycle propre à chaque balise (5 à 10 h), en entiers. Sous 30 %, la balise passe en attention. Les longitudes utilisent un nombre fixe de mètres par degré, pour éviter des calculs trigonométriques qui pourraient diverger entre Go et JS.
-- Événements, prévus à l'avance par un hash : **orage** un jour sur 2,5 environ, début entre 18 h et 21 h, durée 2 h ; **vent de sable** avec 15 % de chances par fenêtre de 4 h, durée 40 min, vent de 45 à 65 km/h, et pression qui baisse de 4 hPa dans l'heure qui précède. Alertes texte : Danger si l'événement est en cours ou commence dans les 30 min, Info avant. Le « mode démo » pour forcer un événement reste à faire.
+- Événements, prévus à l'avance par un hash : **orage** un jour sur 2,5 environ, début entre 18 h et 21 h, durée 2 h ; **vent de sable** avec 15 % de chances par fenêtre de 4 h, durée 40 min, vent de 45 à 65 km/h, et pression qui baisse de 4 hPa dans l'heure qui précède. Alertes texte : Danger si l'événement est en cours ou commence dans les 30 min, Info avant.
+- CH2019 (`ch2019(t)` / `CH2019(t)`) : ronde sur un carré de 100 m autour du camp (un tour en 13 min 20 s, positions en lignes droites, sans trigonométrie), 3 h de ronde puis 1 h de recharge aux panneaux. Serpent : 5 % de chances par fenêtre de 30 min, détecté seulement en ronde, alerte Danger pendant 10 min.
+- QrX16 (`qrx16(t)` / `QrX16(t)`) : départs possibles à 6 h et 17 h (70 % chacun) vers le puits (2,5 km) ou l'hélisurface (3 km) ; 45 min d'aller, 1 h de chargement (40 à 80 kg), 45 min de retour. Batterie : 14 à 18 points par heure selon la charge, recharge de 20 points par heure au camp.
+- Bracelet (`bracelet(t)` / `Bracelet(t)`) : fréquence cardiaque selon l'activité du planning (sommeil, repos, marche, travail) et la chaleur de l'air, température cutanée ; risque modéré dès 115 bpm ou 37 °C, élevé dès 130 bpm ou 38 °C. Malaise : 12 % de chances par jour entre 13 h et 16 h, pendant 20 min (Danger). Batterie rechargée chaque soir à 21 h.
+- **Mode démo** : `?demo=orage|sable|serpent|malaise`, dans le navigateur comme dans curl, avance l'horloge à 1 min après le début du prochain événement de ce type (`prochain(kind, t)` / `Prochain`). Navigateur et curl partent de la même seconde, donc tombent au même instant.
 
-**Parité Go / JS :** le hash n'utilise que des entiers 32 bits (`Math.imul` et `>>> 0` en JS, `uint32` en Go), et les valeurs sont arrondies à 0,1 avant affichage. Un test compare les deux implémentations champ par champ sur 1 500 instants (2 jours serrés + 30 jours espacés).
+**Parité Go / JS :** le hash n'utilise que des entiers 32 bits (`Math.imul` et `>>> 0` en JS, `uint32` en Go), et les valeurs sont arrondies à 0,1 avant affichage. Un test compare les deux implémentations champ par champ sur 1 548 instants (2 jours serrés, 30 jours espacés, et des instants pris dans des serpents et des malaises), mode démo compris.
 
 ```js
 // twin.js — même logique dans twin.go
@@ -224,11 +228,15 @@ Maquette (valeurs d'exemple) :
 
 | Chemin | Contenu texte |
 |---|---|
-| `/` | Cockpit : météo, alertes, balises GPS, résumé de la sortie |
+| `/` | Cockpit : météo, alertes (météo, serpent, santé, robots), bracelet, balises GPS en attention, robots |
 | `/sortie` | Check-list complète avec verdict prêt / pas prêt |
 | `/taches` | Tâches du jour, faites et en retard |
 | `/meteo` | Mesures + prévision 24 h sous forme de mini-graphique ASCII |
-| `/help` | Liste des chemins et options (`?format=txt`, `?color=1`) |
+| `/robots` | CH2019 (ronde, batterie, serpent) et QrX16 (mission, charge, retour) |
+| `/sante` | Bracelet physio : fréquence cardiaque, peau, risque, courbe 24 h |
+| `/help` | Liste des chemins et options (`?format=txt`, `?demo=…`) |
+
+Toutes les pages acceptent `?demo=orage|sable|serpent|malaise` (voir §6, mode démo) : une ligne « MODE DÉMO » s'affiche en tête.
 
 **Règles de rendu**
 - Un package Go `term` fournit `line()`, `title()`, `bar(valeur, max, largeur)` et `pad()`. Les largeurs se comptent en runes et non en octets, car les lettres accentuées occupent 2 octets.
@@ -276,10 +284,13 @@ Astux/
 │   │   ├── twin.go         # hash, bruit, air (même formule que twin.js)
 │   │   ├── station.go      # station météo Oryx et événements
 │   │   ├── balises.go      # balises GPS B1 à B6
-│   │   └── twin_test.go    # parité Go / JS sur 1 500 instants
+│   │   ├── robots.go       # CH2019 (sentinelle) et QrX16 (mule)
+│   │   ├── bracelet.go     # bracelet physio, mode démo (Prochain)
+│   │   └── twin_test.go    # parité Go / JS sur 1 548 instants
 │   └── term/
-│       ├── render.go       # pages texte 80 colonnes (/, /sortie, /help)
-│       ├── meteo.go        # bloc météo, alertes météo, page /meteo
+│       ├── render.go       # pages texte 80 colonnes (/, /sortie, /help), ?demo=
+│       ├── meteo.go        # bloc météo, alertes météo, page /meteo, graphe 24 h
+│       ├── robots.go       # robots, bracelet, alertes triées, /robots et /sante
 │       └── helpers.go      # line, title, bar, pad (en runes)
 ├── web/                    # Svelte + Vite
 │   ├── src/
@@ -294,6 +305,8 @@ Astux/
 │   └── vite.config.js
 ├── tests/
 │   └── twin-parity.mjs     # génère les valeurs JS pour twin_test.go
+├── docs/
+│   └── objets.md           # fiches des 5 objets connectés (défi EPSI)
 ├── Dockerfile              # build Vite → build Go → image scratch (preuve mémoire locale)
 ├── LICENSE                 # MIT
 ├── README.md               # lancement, démo, liens vers les défis

@@ -13,6 +13,8 @@ Notre cible interne : **< 200 Mo** au total (serveur + onglet), pour garder 100 
 | 03/12 ~20h20 | phase 1 (squelette) | Bundle JS initial | 37,5 Ko (14,9 Ko gzip) | ≤ 60 Ko gzip | `vite build` |
 | 04/12 ~02h | feat/tagq (balises Tag-Q) | Bundle JS initial | 46,7 Ko (18,8 Ko gzip) | ≤ 60 Ko gzip | `vite build` |
 | 04/12 ~05h | feat/balises-oryx (balises B1-B6 + station) | Bundle JS initial | 49,0 Ko (19,6 Ko gzip) | ≤ 60 Ko gzip | `vite build` |
+| 04/12 ~05h30 | feat/robots-bracelet (5 objets + mode démo) | Bundle JS initial | 55,3 Ko (22,0 Ko gzip) | ≤ 60 Ko gzip | `vite build` |
+| 04/12 ~05h30 | feat/robots-bracelet | Serveur Go hors Docker (RSS) | 12,3 MiB | ≤ 20 Mo | `/healthz` |
 | | | Serveur sous charge (50 onglets + 50 curl) | à mesurer | ≤ 60 Mo | `docker stats` + `hey` |
 | | | Tas JS de l'onglet après 30 min | à mesurer | ≤ 40 Mo, stable | DevTools → Memory |
 | | | Onglet complet | à mesurer | ≤ 150 Mo | Chrome, Shift+Échap |
@@ -40,7 +42,7 @@ CONTAINER ID   NAME            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O  
 4. **Timeouts HTTP et en-têtes plafonnés** (`MaxHeaderBytes` 16 Ko) : pas d'accumulation de connexions lentes.
 5. **Jumeau numérique calculé, jamais stocké** : aucune série en mémoire, ni côté serveur ni côté client.
 6. **Une seule horloge globale** côté front (`clock.svelte.js`), arrêtée quand plus aucune vue ne l'utilise.
-7. **Svelte 5 sans kit UI**, police système, icônes inline : bundle de 15 Ko gzip.
+7. **Svelte 5 sans kit UI**, police système, icônes inline : bundle de 22 Ko gzip avec les cinq objets du jumeau.
 
 ## À venir (phases 2 à 4)
 

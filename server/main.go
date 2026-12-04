@@ -101,7 +101,7 @@ func root(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		var buf bytes.Buffer
-		ok := term.Render(&buf, r.URL.Path, time.Now())
+		ok := term.Render(&buf, r.URL.Path, time.Now(), r.URL.Query().Get("demo"))
 		if !ok {
 			w.WriteHeader(http.StatusNotFound)
 		}

@@ -16,8 +16,16 @@ var jours = [...]string{"dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."}
 
 // Render écrit la page texte correspondant à path. Renvoie false si la page
 // n'existe pas (l'appelant envoie alors un 404).
-func Render(w io.Writer, path string, now time.Time) bool {
+//
+// demo (paramètre ?demo=) : si c'est un événement connu (twin.Demos), l'horloge
+// est avancée jusqu'à 1 min après le début du prochain événement de ce type.
+func Render(w io.Writer, path string, now time.Time, demo string) bool {
 	var b strings.Builder
+	if s := twin.Prochain(demo, now.Unix()); s > 0 {
+		avance := (s + 60 - now.Unix()) / 60
+		now = time.Unix(s+60, 0)
+		fmt.Fprintf(&b, " MODE DÉMO : prochain %s, horloge avancée de %s\n", demo, duree(avance))
+	}
 	switch strings.TrimSuffix(path, "/") {
 	case "":
 		cockpit(&b, now)
@@ -27,6 +35,10 @@ func Render(w io.Writer, path string, now time.Time) bool {
 		sortie(&b, now)
 	case "/meteo":
 		meteo(&b, now)
+	case "/robots":
+		robots(&b, now)
+	case "/sante":
+		sante(&b, now)
 	case "/taches":
 		header(&b, now)
 		fmt.Fprintf(&b, " %s : page en construction (phase 2).\n", path)
@@ -52,20 +64,24 @@ func header(b *strings.Builder, now time.Time) {
 
 func footer(b *strings.Builder) {
 	b.WriteString(Line('-') + "\n")
-	b.WriteString(" Autres vues :  curl <site>/sortie   /meteo   /taches   /help\n")
+	b.WriteString(" Autres vues : curl <site>/sortie  /meteo  /robots  /sante  /taches  /help\n")
 	b.WriteString(Line('=') + "\n")
 }
 
 func cockpit(b *strings.Builder, now time.Time) {
 	header(b, now)
-	m := twin.Station(now.Unix())
+	t := now.Unix()
+	m := twin.Station(t)
+	c, q, p := twin.CH2019(t), twin.QrX16(t), twin.Bracelet(t)
 	meteoBloc(b, m)
 	b.WriteString(Line('-') + "\n")
-	alertes(b, m, now)
+	listeAlertes(b, append(alertesMeteo(m, now), alertesObjets(c, q, p, now)...), "Aucune alerte.")
+	b.WriteString(Line('-') + "\n")
+	physioBloc(b, p)
 	b.WriteString(Line('-') + "\n")
 	// Gestion par exception : les balises en attention une par une,
 	// les autres regroupées sur une ligne.
-	bs := twin.Balises(now.Unix())
+	bs := twin.Balises(t)
 	b.WriteString(Title(fmt.Sprintf(" BALISES GPS (%d)", len(bs)), verdict(bs)+" ") + "\n")
 	var okIDs []string
 	minOK := int64(100)
@@ -84,7 +100,7 @@ func cockpit(b *strings.Builder, now time.Time) {
 			Pad(strings.Join(okIDs, " "), 28), minOK)
 	}
 	b.WriteString(Line('-') + "\n")
-	b.WriteString(" ROBOTS       QrX16 (mule), CH2019 (sentinelle) - à venir\n")
+	robotsBloc(b, c, q)
 	footer(b)
 }
 
@@ -158,15 +174,19 @@ func help(b *strings.Builder) {
 	b.WriteString(" AIDE - version terminal du Cockpit Explorateur\n")
 	b.WriteString(Line('=') + "\n")
 	b.WriteString(` Chemins :
-   /            cockpit : météo, balises GPS en attention, alertes, robots
+   /            cockpit : météo, alertes, bracelet, balises en attention, robots
    /sortie      balises GPS B1 à B6, verdict prêt / pas prêt
    /taches      tâches du jour, faites et en retard
    /meteo       station Oryx : mesures, alertes, prévision 24 h (ASCII)
+   /robots      CH2019 (sentinelle, serpents) et QrX16 (mule, missions)
+   /sante       bracelet physio : fréquence cardiaque, peau, risque
    /healthz     état du serveur et mémoire (RSS)
    /help        cette aide
 
  Options :
    ?format=txt  force le texte     ?format=html  force le HTML
+   ?demo=orage  avance l'horloge au prochain orage (aussi : sable,
+                serpent, malaise), pour montrer les alertes
 
  Exemple :
    curl -sL --max-time 10 <site>/sortie
