@@ -45,7 +45,7 @@ CONTAINER ID   NAME            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O  
 4. **Timeouts HTTP et en-têtes plafonnés** (`MaxHeaderBytes` 16 Ko) : pas d'accumulation de connexions lentes.
 5. **Jumeau numérique calculé, jamais stocké** : aucune série en mémoire, ni côté serveur ni côté client.
 6. **Une seule horloge globale** côté front (`clock.svelte.js`), arrêtée quand plus aucune vue ne l'utilise.
-7. **Svelte 5 sans kit UI**, police système, icônes inline : bundle de 22 Ko gzip avec les cinq objets du jumeau.
+7. **Svelte 5 sans kit UI**, icônes SVG inline, deux polices IBM Plex auto-hébergées (5 fichiers woff2, sous-ensemble latin, 89 Ko au total) : bundle de 29 Ko gzip avec les cinq objets du jumeau.
 8. **P2P chargé à la demande** : Yjs, y-webrtc et y-indexeddb (63 Ko gzip) arrivent par `import()` au choix du rôle ; l'écran d'accueil ne les charge pas.
 9. **État P2P borné** : 100 messages au maximum dans le `Y.Array` (les plus anciens sont supprimés dans la même transaction), copies exposées aux vues en `$state.raw` (objets figés, pas de proxy profond), 8 connexions WebRTC au maximum par pair, document Yjs détruit (WebRTC, WebSocket, IndexedDB, awareness) quand on change de rôle.
 

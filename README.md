@@ -1,10 +1,116 @@
-# Astux
-## Projet réalisé lors de la compétition nationale "La Nuit de l'Info"
+# Cockpit Explorateur — équipe Astux, Nuit de l'Info 2026
 
-## Cockpit Explorateur — Nuit de l'Info 2026
+Assistance numérique d'un explorateur seul dans le désert du Namib : un **cockpit** au format téléphone pour l'explorateur, un **tableau de bord** pour le QG « Star Command », et la même appli **en texte dans un terminal**.
 
-Sujet « L'assistance numérique d'un explorateur en conditions extrêmes » + défis
-Prends tes ailes !, Débranchez le serveur !, Ctrl+Alt+Lab, curl-moi ça.
+- **Site** : https://astux.alwaysdata.net (navigateur → appli web ; `curl` → texte 80 colonnes)
+- **Sujet** : « L'assistance numérique d'un explorateur en conditions extrêmes »
+- **Défis** : [Ctrl+Alt+Lab](#ctrlaltlab--objets-connectés-et-jumeau-numérique) · [curl-moi ça](#curl-moi-ça--la-même-appli-dans-un-terminal) · [Débranchez le serveur !](#débranchez-le-serveur---pair-à-pair) · [Prends tes ailes !](#prends-tes-ailes---moins-de-300-mo)
+
+## Essayer en deux minutes
+
+1. Sur un téléphone, ouvrir https://astux.alwaysdata.net et choisir **Explorateur**.
+2. Sur un ordinateur, ouvrir le même site et choisir **QG — Star Command** (même code mission : `namib`).
+3. Les deux écrans affichent « … en ligne » : écrire un message d'un côté, il arrive de l'autre, **sans passer par notre serveur**.
+4. Ajouter `?demo=serpent` (ou `orage`, `sable`, `malaise`) à l'adresse : l'horloge avance au prochain événement et l'alerte s'affiche.
+5. Dans un terminal :
+   ```sh
+   curl -sL --max-time 10 https://astux.alwaysdata.net
+   curl -sL "https://astux.alwaysdata.net/?demo=serpent"
+   ```
+
+## Sujet national : ce que fait l'appli
+
+| Bloc demandé | Notre réponse | État |
+|---|---|---|
+| **Cockpit portable** (environnement, météo, alertes) | Station météo du camp (air, sol, humidité, vent, pression, prévisions d'orage et de vent de sable), alerte la plus urgente en bandeau (serpent, malaise, orage, vent de sable, coup de chaleur) | En ligne |
+| **Check-list avant sortie** (matériel présent, batteries suffisantes) | Une balise GPS par équipement : verdict automatique « Prêt / Pas prêt », objet oublié à plus de 10 m du sac, batterie sous 30 % | En ligne |
+| **Robots** QrX16 et CH2019 | Ronde de la sentinelle et détection de serpents, missions de la mule (puits, hélisurface) | En ligne |
+| **Télé-assistance** vers le QG | Bracelet physio (cœur, peau, risque, malaise), présence de l'explorateur et messages directs avec le QG | En ligne |
+| Carte, tâches, planification, SOS | Prévus dans les maquettes (`design/maquettes/`) | Pas encore |
+
+L'explorateur est fatigué : l'écran ne montre en grand que ce qui demande une action, le reste tient sur une ligne. Les mêmes données sont visibles sur le cockpit, le QG et dans le terminal.
+
+---
+
+## Ctrl+Alt+Lab — objets connectés et jumeau numérique
+
+Cinq objets imaginés pour l'explorateur, simulés par un **jumeau numérique** (aucun matériel) :
+
+| Objet | Ce qu'il mesure | Où | À quoi il sert |
+|---|---|---|---|
+| **Balises GPS B1 à B6** (objet principal) | Position, batterie, autonomie | Sur chaque équipement de sortie (sac, trousse, gourdes, téléphone satellite, lampe) | Vérifier automatiquement, avant de partir, que tout est dans le sac et chargé |
+| **Station météo « Oryx »** | Air, sol, humidité, vent, pression | Au camp | Anticiper coup de chaleur, orage, vent de sable |
+| **Robot sentinelle CH2019** | Position sur la ronde, batterie, serpents | Autour du camp | Alerter d'un serpent |
+| **Mule QrX16** | Position, batterie, charge | Entre le camp, le puits et l'hélisurface | Suivre le ravitaillement |
+| **Bracelet physio** | Fréquence cardiaque, température de la peau | Au poignet de l'explorateur | Repérer l'effort sous chaleur et le malaise, prévenir le QG |
+
+- **Données crédibles** : cycle jour / nuit (air de 20 à 45 °C, sol jusqu'à 70 °C), bruit lissé sans sauts, batteries qui se déchargent et se rechargent, événements rares (orage, vent de sable précédé d'une baisse de pression, serpent, malaise).
+- **Affichage en direct** : la page se recalcule chaque seconde, sans recharger.
+- **Seuils** : chaque dépassement change la couleur de la carte et déclenche une alerte (Danger, Attention, Info), en bandeau en haut de l'écran.
+- **Simuler un dépassement** : `?demo=orage|sable|serpent|malaise` avance l'horloge au prochain événement, sur le site comme dans curl.
+- **Astuce technique** : chaque mesure est une fonction du temps, écrite deux fois (JavaScript pour le navigateur, Go pour curl) et vérifiée identique sur 1 548 instants. Le téléphone et le terminal affichent donc les mêmes valeurs sans rien échanger.
+
+Fiche détaillée de chaque objet (modèle, seuils, limites) : **[docs/objets.md](docs/objets.md)**.
+
+## curl-moi ça — la même appli dans un terminal
+
+```sh
+curl -sL --max-time 10 https://astux.alwaysdata.net           # cockpit : météo, alertes, bracelet, balises, robots
+curl -sL --max-time 10 https://astux.alwaysdata.net/help      # aide et liste des commandes
+curl -sL --max-time 10 https://astux.alwaysdata.net/sortie    # check-list de sortie (balises B1 à B6)
+curl -sL --max-time 10 https://astux.alwaysdata.net/meteo     # station Oryx et prévision 24 h en ASCII
+curl -sL --max-time 10 https://astux.alwaysdata.net/robots    # CH2019 et QrX16
+curl -sL --max-time 10 https://astux.alwaysdata.net/sante     # bracelet physio et courbe cardiaque 24 h
+curl -sL "https://astux.alwaysdata.net/meteo?demo=orage"      # mode démo, sur n'importe quelle page
+```
+
+- Même serveur, même adresse : un navigateur reçoit l'appli, `curl` reçoit du `text/plain; charset=utf-8` (détection par l'en-tête `Accept` ; `?format=txt` ou `?format=html` pour forcer).
+- Mêmes données que le site : le serveur calcule les mesures avec le même jumeau numérique que le navigateur.
+- 80 colonnes au maximum, sans HTML, en UTF-8 ; jauges, tableaux et graphes en ASCII. Un test automatique rend chaque page toutes les 7 minutes sur deux semaines simulées et échoue si une ligne dépasse 80 colonnes.
+- Rien à attendre côté serveur : les pages sont calculées à la volée, sans base de données.
+
+## Débranchez le serveur ! — pair à pair
+
+Les messages entre l'explorateur et le QG, et leur présence, passent **de navigateur à navigateur** (WebRTC + Yjs) et restent sur chaque appareil (IndexedDB). Les mesures des objets ne circulent pas du tout : chaque appareil les recalcule.
+
+**Justification du back-end** (un seul binaire Go de 7 Mo) :
+
+| Route | Rôle | Voit-elle les données des utilisateurs ? |
+|---|---|---|
+| `/`, `/assets/…`, `/fonts/…` | Servir les fichiers de l'appli | Non |
+| `/signal` | Mise en relation WebRTC (protocole y-webrtc) : aide les pairs à se trouver | Non : messages chiffrés avec une clé tirée du code mission, que le serveur ne connaît pas |
+| Pages texte (`/`, `/meteo`…) pour curl | Exigé par le défi curl-moi ça | Non : seulement les mesures recalculées |
+| `/healthz` | État et mémoire (défi Prends tes ailes !) | Non |
+| `/api/snapshot` | Copie de secours facultative d'une check-list, en mémoire | Prévu, pas encore utilisé par l'appli |
+
+**Les trois questions du défi**
+
+- **Code et temps économisés** : pas de base de données, pas d'API REST pour les messages, pas de serveur temps réel qui relaie, pas de comptes. Tout le P2P tient en 211 lignes côté navigateur (`web/src/lib/p2p.svelte.js`) et 230 côté serveur (`server/signal.go`, simple mise en relation).
+- **Coût d'infrastructure** : **0 €**. Offre gratuite alwaysdata (256 Mo de RAM), aucun service payant, aucune base. Le serveur ne stocke aucun message : plus il y a d'utilisateurs, plus le travail se fait sur leurs appareils.
+- **Pouvoir aux utilisateurs et limites** : chaque appareil garde sa copie complète, et un message écrit pendant une coupure part dès que les deux appareils se retrouvent ; seul qui connaît le code mission peut rejoindre la salle. Limites assumées : pas de modération, confiance totale dans la salle, il faut que les deux appareils soient en ligne en même temps pour se synchroniser, pas de relais TURN (certains réseaux bloquent le lien direct).
+
+Rapport complet (chemins des données, chiffrement, tests de bout en bout, limites) : **[P2P.md](P2P.md)**.
+
+## Prends tes ailes ! — moins de 300 Mo
+
+| Mesure | Valeur | Limite du défi |
+|---|---|---|
+| Serveur en production (RSS, `/healthz`, 4 déc.) | **10,6 Mo** | 300 Mo |
+| Serveur en conteneur limité à 300 Mo (`docker stats`, version du 3 déc.) | **7,1 Mo** | 300 Mo |
+
+Techniques principales :
+- un seul binaire Go, front embarqué, image Docker `scratch` (rien d'autre que le binaire) ;
+- `GOMEMLIMIT=200MiB` : le ramasse-miettes se resserre bien avant la limite ;
+- le jumeau numérique est **calculé, jamais stocké** : aucune série de mesures en mémoire, ni sur le serveur ni dans le navigateur ;
+- une seule horloge pour toute l'appli, arrêtée quand plus aucune vue ne l'utilise ;
+- Svelte 5 sans bibliothèque d'interface ; icônes en SVG ; deux polices en woff2, sous-ensemble latin ;
+- le P2P (Yjs, WebRTC, IndexedDB) n'est chargé qu'au choix du rôle ; 100 messages gardés au maximum.
+
+Mesures datées, méthode et techniques en détail : **[MEMOIRE.md](MEMOIRE.md)**.
+
+---
+
+## Pour l'équipe
 
 ### Développement
 ```sh
@@ -14,37 +120,11 @@ cd web && npm run dev                    # (option) hot reload sur :5173, proxy 
 # port 8080 déjà pris : PORT=8099 go run .  puis  API=http://localhost:8099 npm run dev
 ```
 
-### Démo P2P (Explorateur ↔ QG)
-1. Ouvrir le site sur deux appareils (ou deux navigateurs différents), garder le même code mission (`namib` par défaut, ou `?mission=xxx` dans l'URL).
-2. Choisir « Explorateur » sur l'un, « QG — Star Command » sur l'autre : chacun affiche « … en direct ● · liaison directe WebRTC ».
-3. Les messages passent de navigateur à navigateur. Fermer un côté, écrire de l'autre, rouvrir : le message est rattrapé.
-
-Deux onglets du même navigateur se synchronisent aussi, par BroadcastChannel (« même navigateur »). Détails et limites : [P2P.md](P2P.md).
-
-L'écran de choix du rôle et les vues Explorateur et QG utilisent le style
-« Relevé ». Le QG présente des widgets pour les messages, la station, les
-balises, les robots et le bracelet. Les mesures sont simulées ; la carte,
-les tâches et la check-list partagée ne sont pas encore disponibles dans cette vue.
-
 ### Tests
 ```sh
 node tests/twin-parity.mjs     # régénère les valeurs JS du jumeau
-cd server && go test ./...     # parité Go/JS (1 000 instants) + pages texte <= 80 col.
+cd server && go test ./...     # parité Go/JS (1 548 instants) + pages texte <= 80 colonnes
 ```
-
-### Site en ligne
-https://astux.alwaysdata.net : HTML pour un navigateur, texte 80 colonnes pour curl.
-```sh
-curl -sL --max-time 10 https://astux.alwaysdata.net          # cockpit
-curl -sL --max-time 10 https://astux.alwaysdata.net/help     # aide et liste des vues
-curl -sL --max-time 10 https://astux.alwaysdata.net/robots   # CH2019 et QrX16
-curl -sL "https://astux.alwaysdata.net/?demo=serpent"        # mode démo : prochain serpent
-curl -s https://astux.alwaysdata.net/healthz                 # état + mémoire (RSS)
-```
-
-### Interfaces serveur
-- `/signal` : WebSocket de signalisation y-webrtc ; aucune donnée Yjs n'est relayée.
-- `/api/snapshot` : `PUT` un objet JSON de check-list (64 Ko maximum), puis `GET` pour le relire. Le snapshot est facultatif, en mémoire et perdu au redémarrage ; `GET` renvoie `404` tant qu'il n'a pas été envoyé.
 
 ### Déploiement (alwaysdata, offre gratuite)
 Le site tourne en « programme utilisateur » : un seul binaire Go, front embarqué.
@@ -88,6 +168,6 @@ curl -s localhost:8080/healthz && docker stats --no-stream
 ```
 Mesures : voir [MEMOIRE.md](MEMOIRE.md).
 
-### Licence
-Code sous licence [MIT](LICENSE) © 2026 Équipe Astux. Dépendances libres : Go (BSD-3),
-Svelte, Vite, Yjs, y-webrtc, y-indexeddb et simple-peer (MIT).
+### Licence et équipe
+Code sous licence [MIT](LICENSE) © 2026 équipe Astux : Lillian (serveur), Alexandre (P2P), Meriem et Anaïs (interface), Martin (objets connectés).
+Briques libres : Go (BSD-3), Svelte, Vite, Yjs, y-webrtc, y-indexeddb, simple-peer (MIT) ; polices IBM Plex (OFL).
