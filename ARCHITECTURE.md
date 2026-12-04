@@ -296,14 +296,14 @@ En développement : `cd web && npm run dev` (proxy Vite vers `:8080`) et `cd ser
 
 La priorité est d'avoir un site en ligne qui répond à curl **avant 21h**, puis de l'enrichir.
 
-Répartition prévue pour 4 personnes, à ajuster :
+Répartition de l'équipe (5 personnes) :
 
-| Rôle | Périmètre | Défis | Dossiers |
-|---|---|---|---|
-| A — Serveur | Routes, signalisation, rendu texte, Docker, déploiement | curl, Red Bull (serveur) | `server/`, `Dockerfile` |
-| B — Cockpit | Vues Cockpit et Carte, composants, alertes, ergonomie | Sujet, Red Bull (front) | `web/src/views`, `components` |
-| C — P2P | Yjs, check-list de sortie, tâches, Star Command | AXOPEN, sujet | `web/src/lib/p2p.js`, vues Sortie / QG |
-| D — Jumeau et rendus | `twin.js` + `twin.go`, test de parité, `MEMOIRE.md`, `P2P.md`, présentation | EPSI, rapports | `twin/`, `lib/twin.js`, `*.md` |
+| Rôle | Qui | Périmètre | Défis | Dossiers |
+|---|---|---|---|---|
+| A — Serveur | Lillian | Routes, signalisation, rendu texte, Docker, déploiement | curl, Red Bull (serveur) | `server/`, `Dockerfile` |
+| B — IHM | Meriem, Anaïs | Vues Cockpit, Sortie, Tâches, Carte, composants du design « Relevé », alertes, ergonomie | Sujet, Red Bull (front) | `web/src/views`, `components` |
+| C — P2P | Alexandre | Yjs, check-list de sortie, tâches, Star Command | AXOPEN, sujet | `web/src/lib/p2p.js`, vues Sortie / QG |
+| D — IoT, jumeau et rendus | Martin | `twin.js` + `twin.go`, test de parité, `MEMOIRE.md`, `P2P.md`, présentation | EPSI, rapports | `twin/`, `lib/twin.js`, `*.md` |
 
 Phases :
 1. **20h – 21h · Squelette** : dépôt créé, version « hello » en ligne (HTML pour le navigateur, texte pour curl), testée depuis un autre réseau (4G).
