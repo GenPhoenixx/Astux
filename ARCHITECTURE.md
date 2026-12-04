@@ -8,7 +8,7 @@ Nous livrons une seule application, le **Cockpit Explorateur**. Elle répond à 
 |---|---|---|
 | Prends tes ailes ! (Red Bull) | < 300 Mo de mémoire pendant la visite | Binaire Go (~15 Mo), front Svelte, buffers de taille fixe, preuve sous Docker `--memory=300m` |
 | Débranchez le serveur ! (AXOPEN) | Données entre utilisateurs en P2P, back-end minimal | Yjs + WebRTC entre Explorateur et QG ; le serveur ne fait que la signalisation |
-| Ctrl+Alt+Lab (EPSI) | Objet connecté imaginaire sous forme de jumeau numérique | Balises de sac Tag-Q et robot CH2019, simulés par une fonction déterministe |
+| Ctrl+Alt+Lab (EPSI) | Objet connecté imaginaire sous forme de jumeau numérique | Station météo Oryx et balises GPS (position + batterie), simulées par une fonction déterministe |
 | curl-moi ça (Niort Tech) | Version texte de 80 colonnes pour curl | Le serveur Go détecte curl et rend le même cockpit en `text/plain` |
 
 **Principes directeurs**
@@ -49,12 +49,12 @@ Le serveur ne relaie jamais le contenu Yjs. Les mesures du jumeau ne circulent s
 
 | Brique | Choix | Rôle | Défi |
 |---|---|---|---|
-| Serveur | Go 1.24+ (1.27 en local), `net/http` (+ `nhooyr.io/websocket` ou `gorilla/websocket`) | Statique, signalisation WebRTC, rendu curl, snapshot | Red Bull, curl, AXOPEN |
-| Front | Svelte 5 + Vite, sans kit UI | Cockpit, check-list, vigilance, vue QG | Sujet, Red Bull |
+| Serveur | Go 1.24+ (1.27 en local), `net/http` + `gorilla/websocket` | Statique, signalisation WebRTC, rendu curl, snapshot | Red Bull, curl, AXOPEN |
+| Front | Svelte 5 + Vite, sans kit UI | Cockpit, check-list, carte, vue QG | Sujet, Red Bull |
 | Synchro P2P | Yjs + y-webrtc | Documents partagés Explorateur ↔ QG, fusion sans conflit | AXOPEN |
 | Stockage local | y-indexeddb | Copie complète chez chaque pair, fonctionnement hors ligne | AXOPEN |
 | Carte | Leaflet chargé à la demande, zoom et cache bornés | Position, itinéraire, hélisurfaces | Sujet |
-| Capteurs du téléphone | `DeviceMotion`, `navigator.vibrate`, Geolocation | Vigilance, alertes, position | Sujet |
+| Capteurs du téléphone | `navigator.vibrate`, Geolocation | Alertes, position | Sujet |
 | Jumeau | `twin.js` + `twin.go`, même formule | Mesures réalistes sans matériel | EPSI, curl, AXOPEN |
 | Déploiement | alwaysdata (offre gratuite, « programme utilisateur » : le binaire Go seul) ; Docker `scratch` en local pour la preuve `--memory=300m` | URL publique toujours allumée, 256 Mo de RAM | curl, Red Bull |
 
@@ -70,8 +70,8 @@ Le serveur a trois rôles : servir le front, mettre les pairs en relation et ré
 |---|---|---|---|
 | `/` et toutes les pages | GET | HTML du front, ou texte 80 colonnes pour un client terminal | Négociation via `Accept` / `User-Agent` |
 | `/assets/*` | GET | Fichiers Vite, `Cache-Control: immutable` | Embarqués via `embed.FS` |
-| `/signal` | WebSocket | Signalisation y-webrtc (subscribe/publish par salle) | Ne transporte que les offres SDP et les candidats ICE |
-| `/api/snapshot` | PUT / GET | Dernier instantané JSON de la check-list | Facultatif, en mémoire, plafonné à 64 Ko |
+| `/signal` | WebSocket (GET) | Signalisation y-webrtc (subscribe/publish par salle) | 200 connexions max, messages de 64 Ko max |
+| `/api/snapshot` | PUT / GET | Dernier instantané JSON de la check-list | Facultatif, en mémoire, objet JSON plafonné à 64 Ko |
 | `/healthz` | GET | `ok` + RSS du processus | Sert aussi de preuve mémoire |
 | `/help` | GET | Aide en texte sur les routes curl | Pour le jury Niort Tech |
 
@@ -103,7 +103,9 @@ func root(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
-**Signalisation :** on reproduit le protocole du serveur Node de y-webrtc (messages `subscribe`, `unsubscribe`, `publish`, `ping`) en environ 80 lignes de Go. Une map `salle → ensemble de connexions`, protégée par un mutex, est nettoyée à chaque déconnexion. Le serveur ne voit passer que des descriptions de connexion, jamais de contenu Yjs.
+**Signalisation :** le serveur reproduit le protocole du serveur Node de y-webrtc (messages `subscribe`, `unsubscribe`, `publish`, `ping`). Les messages `publish` sont diffusés aux abonnés de la salle, y compris à l'expéditeur, et reçoivent le champ `clients` attendu par y-webrtc. Les salles et les connexions sont nettoyées à la déconnexion. Limites : 200 connexions simultanées, 16 salles et 128 octets par nom de salle, 64 Ko par message. Un ping WebSocket part toutes les 25 s ; une connexion sans pong est fermée après 55 s. Le serveur ne relaie que les messages de signalisation (annonces, SDP et candidats ICE), jamais les mises à jour Yjs.
+
+**Snapshot :** `PUT /api/snapshot` accepte uniquement un objet JSON valide de 64 Ko maximum et répond `204`. `GET` renvoie le dernier objet ou `404` avant le premier envoi. La copie est volatile et partagée uniquement par les requêtes servies par ce processus Go ; elle disparaît au redémarrage.
 
 **Garde-fous mémoire :** `GOMEMLIMIT=200MiB`, `http.MaxBytesReader` sur les corps de requête, 200 connexions WebSocket au maximum, timeouts HTTP.
 
@@ -113,18 +115,16 @@ L'utilisateur choisit son rôle à l'ouverture : **Explorateur** ou **QG**. Les 
 
 | Vue | Rôle | Contenu | Chargement |
 |---|---|---|---|
-| Cockpit | Explorateur | Température, hygrométrie, vent, indice de coup de chaleur, robots, dernières alertes | Immédiat |
-| Carte | Explorateur, QG | Position, itinéraire, camp, hélisurfaces | À la demande |
-| Sortie | Explorateur | Durée + difficulté → check-list générée, état des balises Tag-Q, verdict prêt / pas prêt | À la demande |
+| Cockpit | Explorateur | Alerte en tête, puis widgets dépliables : station météo (mesures, courbe 24 h), balises GPS, sortie, messages QG | Immédiat |
+| Carte | Explorateur, QG | Position du téléphone, balises GPS (position + batterie), itinéraire, camp, hélisurfaces | À la demande |
+| Sortie | Explorateur | Durée + difficulté → check-list générée, état des balises GPS (distance au sac, batterie), verdict prêt / pas prêt | À la demande |
 | Tâches | Explorateur, QG | Protocoles médicaux, maintenance, récurrence, statut fait / en retard | À la demande |
-| Vigilance | Explorateur | Test de réflexes périodique, activité mesurée par l'accéléromètre, score | À la demande |
-| Star Command | QG | Score de vigilance, alertes non acquittées, messages, check-list en direct | À la demande |
+| Star Command | QG | Alertes non acquittées, check-list en direct, messages, carte et balises, station météo | À la demande |
 
 **Documents Yjs partagés (P2P)**
 - `checklist` : `Y.Map`, objet → `{présent, vérifiéPar, heure}`
 - `tasks` : `Y.Array` de tâches, avec état et horodatage
 - `alerts` : `Y.Array` d'alertes, que l'un ou l'autre des pairs peut acquitter
-- `vigilance` : `Y.Array` limité aux 50 derniers résultats
 - `messages` : `Y.Array` limité aux 100 derniers messages
 
 **Stores locaux non partagés :** `twin` (mesures calculées à la volée), `role`, `settings`.
@@ -133,13 +133,13 @@ L'utilisateur choisit son rôle à l'ouverture : **Explorateur** ou **QG**. Les 
 
 | Niveau | Déclencheurs | Retour |
 |---|---|---|
-| Info | Tâche bientôt due, batterie radio < 50 % | Badge discret |
-| Attention | Indice de chaleur élevé, tâche en retard, vigilance en baisse | Bandeau orange + vibration courte |
-| Danger | Serpent détecté par CH2019, orage imminent, test de vigilance sans réponse | Plein écran rouge + son + vibration longue + envoi immédiat au QG |
+| Info | Tâche bientôt due, orage prévu dans les 6 h | Badge discret |
+| Attention | Indice de chaleur élevé, tâche en retard, balise sous 30 % ou à plus de 10 m du sac | Bandeau orange + vibration courte |
+| Danger | Orage ou vent de sable imminent (station météo), SOS | Plein écran rouge + son + vibration longue + envoi immédiat au QG |
 
-**Vigilance :** toutes les N minutes (5 en démo), un rond apparaît à un endroit aléatoire et on mesure le temps de réaction. Le score combine la moyenne glissante des temps de réaction, l'activité mesurée par l'accéléromètre et les tests manqués. Deux tests manqués d'affilée déclenchent une alerte Danger.
+**Télé-assistance :** le QG suit la position GPS du téléphone, les alertes et leurs acquittements, et peut écrire à l'explorateur. Le score de vigilance (test de réflexes, accéléromètre) est abandonné : concept jugé trop flou par l'équipe (4 déc.).
 
-**Ergonomie pour un utilisateur fatigué :** texte courant ≥ 17 px, zones tactiles ≥ 44 px (64 px pour SOS et danger), mode nuit rouge sur noir, une action principale par écran, appui long pour confirmer les actions irréversibles. Le cockpit n'affiche que ce qui demande une action (gestion par exception).
+**Ergonomie pour un utilisateur fatigué :** texte courant ≥ 17 px, zones tactiles ≥ 44 px (64 px pour SOS et danger), mode sombre sur noir pur (économie de batterie sur OLED), une action principale par écran, appui long pour confirmer les actions irréversibles. Le cockpit n'affiche que ce qui demande une action (gestion par exception).
 
 **Design :** direction « Relevé » (fond clair lisible en plein soleil, courbes de niveau, filets, chiffres en mono, orange = attention). La référence visuelle est `design/DESIGN.md`, avec les variables `design/tokens.css` et les maquettes HTML `design/maquettes/`.
 
@@ -151,21 +151,18 @@ Le jumeau est une fonction pure `mesure(capteur, t)`. À la même seconde, le na
 
 | Objet | Mesures simulées | Usage |
 |---|---|---|
-| Station météo du camp « Oryx » | Température de l'air et du sol, hygrométrie, vent, pression | Cockpit, indice de chaleur, alerte orage |
-| Balise GPS « Tag-Q » (une par équipement) | Position GPS (donc présence dans le sac ou non), batterie, température interne | Check-list de sortie : chaque objet est-il présent et opérationnel ? |
-| Robot sentinelle CH2019 | Position sur la ronde, détection de serpent, batterie | Alerte Danger serpent |
-| Mule QrX16 | Position, batterie, charge | Cockpit, retour automatique au camp |
-| Bracelet physio | Fréquence cardiaque, température cutanée | Indice de coup de chaleur, vigilance |
+| Station météo du camp « Oryx » | Température de l'air et du sol, hygrométrie, vent, pression | Cockpit, indice de chaleur, alertes orage et vent de sable |
+| Balise GPS (B1 à B6, une par équipement de sortie) | Position GPS, batterie | Carte ; check-list de sortie : l'objet est-il à moins de 10 m du sac, et la balise tiendra-t-elle la durée prévue ? |
 
-C'est Tag-Q qu'il faut mettre en avant devant le jury EPSI : la balise répond directement à la question du sujet « le matériel est-il présent et en état pour la durée de la sortie ? ».
+Deux objets seulement, pour que ce soit faisable en une nuit (décision d'équipe du 4 déc.) : les robots CH2019 et QrX16 et le bracelet physio ne sont pas simulés. Les balises GPS sont l'objet à mettre en avant devant le jury EPSI : elles répondent directement à la question du sujet « le matériel est-il présent et en état pour la durée de la sortie ? ».
 
 **Modèle des mesures**
 - Cycle jour/nuit : sinusoïde sur 24 h en heure de Namibie (UTC+2), minimum vers 3 h, maximum vers 15 h. L'air varie d'environ 20 °C la nuit à 45 °C l'après-midi, le sol monte jusqu'à 70 °C.
 - Hygrométrie : évolue à l'inverse de la température, entre 5 et 25 %.
 - Bruit : hash entier déterministe de `(seed, capteur, ⌊t / 10 s⌋)`, interpolé pour éviter les sauts.
 - Batteries : décharge linéaire depuis la dernière recharge, recharge solaire en journée pour le camp.
-- Balises Tag-Q (`tags(t)` / `Tags(t)`) : le sac est au camp (-24.73412, 15.29285). Dans le sac, la position flotte de ±1 m (bruit GPS). Toutes les 30 minutes, chaque balise a 8 % de chances d'avoir été oubliée à l'un des 4 endroits du camp (tente, atelier, panneaux, abri QrX16). L'objet est présent s'il est à 3 m du sac ou moins. La batterie suit un cycle propre à chaque objet, calculé en entiers (radio : −80 points en 40 h ; gourde : −25 points en 20 jours). Température interne : air + 2 °C dans le sac, air + 6 °C au soleil. Un objet est prêt s'il est présent avec au moins 50 % de batterie. Les longitudes utilisent un nombre fixe de mètres par degré, pour éviter des calculs trigonométriques qui pourraient diverger entre Go et JS.
-- Événements (serpent, rafale, orage) : un hash par fenêtre de 10 minutes, comparé à un seuil de probabilité. Un « mode démo » caché permet de forcer un événement.
+- Balises GPS, implémentation actuelle (`tags(t)` / `Tags(t)`, à aligner sur le tableau ci-dessus : seuil de 10 m, alerte sous 30 %) : le sac est au camp (-24.73412, 15.29285). Dans le sac, la position flotte de ±1 m (bruit GPS). Toutes les 30 minutes, chaque balise a 8 % de chances d'avoir été oubliée à l'un des 4 endroits du camp (tente, atelier, panneaux, abri QrX16). L'objet est présent s'il est à 3 m du sac ou moins. La batterie suit un cycle propre à chaque objet, calculé en entiers (radio : −80 points en 40 h ; gourde : −25 points en 20 jours). Température interne : air + 2 °C dans le sac, air + 6 °C au soleil. Un objet est prêt s'il est présent avec au moins 50 % de batterie. Les longitudes utilisent un nombre fixe de mètres par degré, pour éviter des calculs trigonométriques qui pourraient diverger entre Go et JS.
+- Événements (rafale, vent de sable, orage) : un hash par fenêtre de 10 minutes, comparé à un seuil de probabilité. Un « mode démo » caché permet de forcer un événement.
 
 **Parité Go / JS :** le hash n'utilise que des entiers 32 bits (`Math.imul` et `>>> 0` en JS, `uint32` en Go), et les valeurs sont arrondies à 0,1 avant affichage. Un test compare les deux implémentations sur 1 000 instants.
 
@@ -206,17 +203,15 @@ Maquette (valeurs d'exemple) :
    Indice chaleur : ATTENTION - limiter l'effort, boire régulièrement
 --------------------------------------------------------------------------------
  ALERTES
-   [DANGER]    21:09  CH2019 : serpent détecté, secteur nord du camp
-   [ATTENTION] 20:55  Radio VHF : batterie 34 %, insuffisante pour 2 jours
+   [DANGER]    21:09  Vent de sable : rafales à 70 km/h dans 20 min
+   [ATTENTION] 20:55  Balise B1 (sac à dos) : batterie 18 %, il faut 30 %
 --------------------------------------------------------------------------------
- ROBOTS
-   QrX16  (mule)         batterie 82 %    au camp
-   CH2019 (sentinelle)   batterie 57 %    ronde 3/12
+ BALISES GPS (6)
+   B1  Sac à dos        [#-----]  18 %   avec l'explorateur   /!\ à recharger
+   B4  Gourde 2         [####--]  71 %   à 34 m, tente        /!\ hors du sac
+   B2 B3 B5 B6          >= 64 %          avec l'explorateur
 --------------------------------------------------------------------------------
- SAC DE SORTIE (balises Tag-Q, instantané de 21:05)
-   [x] Radio VHF          34 %   /!\ à recharger
-   [x] Téléphone sat.     91 %
-   [ ] Gourde 2           absente
+ SORTIE DE 17:00 (Dune nord, 4 h)   PAS PRÊT  [####--] 4/6
 --------------------------------------------------------------------------------
  Autres vues :  curl <site>/sortie   curl <site>/taches   curl <site>/help
 ================================================================================
@@ -224,7 +219,7 @@ Maquette (valeurs d'exemple) :
 
 | Chemin | Contenu texte |
 |---|---|
-| `/` | Cockpit : météo, alertes, robots, résumé du sac |
+| `/` | Cockpit : météo, alertes, balises GPS, résumé de la sortie |
 | `/sortie` | Check-list complète avec verdict prêt / pas prêt |
 | `/taches` | Tâches du jour, faites et en retard |
 | `/meteo` | Mesures + prévision 24 h sous forme de mini-graphique ASCII |
@@ -253,7 +248,7 @@ Ces valeurs sont des cibles, pas des mesures.
 
 **Techniques à mettre en œuvre (et à citer dans le rendu)**
 1. Jumeau calculé à la demande : aucun historique conservé, les mini-courbes recalculent leurs 60 derniers points.
-2. Buffers bornés : `Float32Array` pour les séries, `Y.Array` tronqués (50 entrées pour la vigilance, 100 pour les messages).
+2. Buffers bornés : `Float32Array` pour les séries, `Y.Array` tronqués (100 entrées pour les messages, 50 pour les alertes).
 3. Vues et Leaflet chargés via `import()` dynamique, puis détruits quand on quitte la vue.
 4. Nettoyage systématique dans `onDestroy` (`clearInterval`, `removeEventListener`, fermeture des connexions) et une seule horloge globale.
 5. Carte : zoom borné, zone limitée au Namib, `keepBuffer` réduit.
@@ -285,8 +280,8 @@ Astux/
 │   │   │   ├── p2p.js      # Y.Doc, y-webrtc, y-indexeddb, salle
 │   │   │   ├── alerts.js   # système d'alertes 3 niveaux
 │   │   │   └── clock.svelte.js # horloge globale unique (rune $state : extension .svelte.js)
-│   │   ├── views/          # Cockpit, Carte, Sortie, Taches, Vigilance, StarCommand
-│   │   ├── components/     # Jauge, MiniCourbe, Alerte, BoutonGeant
+│   │   ├── views/          # Cockpit, Carte, Sortie, Taches, StarCommand
+│   │   ├── components/     # Widget, MiniCourbe, Alerte, BoutonGeant
 │   │   └── App.svelte      # choix du rôle, routage léger
 │   └── vite.config.js
 ├── tests/
@@ -309,15 +304,15 @@ Répartition de l'équipe (5 personnes) :
 | Rôle | Qui | Périmètre | Défis | Dossiers |
 |---|---|---|---|---|
 | A — Serveur | Lillian | Routes, signalisation, rendu texte, Docker, déploiement | curl, Red Bull (serveur) | `server/`, `Dockerfile` |
-| B — IHM | Meriem, Anaïs | Vues Cockpit, Météo, Sortie, Tâches, Carte, composants du design « Relevé », alertes, ergonomie | Sujet, Red Bull (front) | `web/src/views`, `components` |
-| C — P2P | Alexandre | Yjs, check-list de sortie, tâches, Star Command, vigilance | AXOPEN, sujet | `web/src/lib/p2p.js`, vues Sortie / QG |
+| B — IHM | Meriem, Anaïs | Vues Cockpit, Sortie, Tâches, Carte, composants du design « Relevé », alertes, ergonomie | Sujet, Red Bull (front) | `web/src/views`, `components` |
+| C — P2P | Alexandre | Yjs, check-list de sortie, tâches, Star Command | AXOPEN, sujet | `web/src/lib/p2p.js`, vues Sortie / QG |
 | D — IoT, jumeau et rendus | Martin | `twin.js` + `twin.go`, test de parité, `MEMOIRE.md`, `P2P.md`, présentation | EPSI, rapports | `twin/`, `lib/twin.js`, `*.md` |
 
 Phases :
 1. **20h – 21h · Squelette** : dépôt créé, version « hello » en ligne (HTML pour le navigateur, texte pour curl), testée depuis un autre réseau (4G).
 2. **21h – 0h · Briques en parallèle** : jumeau JS + Go, cockpit branché sur le jumeau, salle Yjs synchronisée entre deux onglets, page texte `/`.
 3. **0h – 2h · Intégration** : alertes reliées au jumeau, Star Command, vue Sortie avec les balises, signalisation Go en production.
-4. **2h – 5h · Compléments** : vigilance, carte, pages texte secondaires, premières mesures mémoire.
+4. **2h – 5h · Compléments** : carte et balises, pages texte secondaires, premières mesures mémoire.
 5. **5h – 7h · Gel des fonctionnalités** : uniquement des corrections, plus les captures, `MEMOIRE.md`, `P2P.md`, le README et une répétition de la démo.
 6. **Rendu** : dépôt, URL et rapports déposés pour chaque défi (heure limite à vérifier).
 
@@ -332,7 +327,6 @@ Un point de 5 minutes à chaque changement de phase. `main` doit toujours pouvoi
 | Proxy anti-bot (Cloudflare…) | curl reçoit une page HTML de vérification | Pas de proxy anti-bot ; tester curl depuis un autre réseau à chaque déploiement |
 | Proxy alwaysdata : WebSocket coupée après 60 s sans message | Signalisation P2P interrompue | Ping côté client toutes les 30 s au plus, reconnexion automatique |
 | Divergence entre le jumeau Go et le jumeau JS | Valeurs différentes entre curl et le navigateur | Test de parité avant chaque fusion |
-| `DeviceMotion` refusé (HTTPS, permission iOS) | Vigilance sans accéléromètre | HTTPS, bouton de demande de permission, repli sur les seuls réflexes |
 | Tuiles de carte indisponibles | Carte vide | Fond SVG simple du camp |
 
 **Limites à assumer dans `P2P.md` :**
@@ -348,5 +342,5 @@ En contrepartie : pas d'API CRUD ni de base de données, et une infrastructure q
 - [ ] Sujet national : URL en ligne, dépôt, README avec le parcours de démo Explorateur + QG
 - [ ] Red Bull : `MEMOIRE.md` (chiffres, captures DevTools et `docker stats`, commande `--memory=300m`)
 - [ ] AXOPEN : `P2P.md` (architecture, gains, coûts, limites), démo sur deux appareils
-- [ ] EPSI : fiche de l'objet Tag-Q (rôle, mesures, modèle), jumeau visible dans la vue Sortie
+- [ ] EPSI : fiche de l'objet balise GPS (rôle, mesures, modèle), jumeau visible dans les vues Sortie et Carte
 - [ ] Niort Tech : commande `curl -sL --max-time 10 <url>` dans le README, sortie d'exemple, `/help`
