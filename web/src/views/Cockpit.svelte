@@ -1,8 +1,9 @@
 <script>
-  // Vue Cockpit (Explorateur), version de test : station Oryx, bracelet,
-  // balises GPS et robots calculés par le jumeau (mêmes valeurs que `curl <site>`),
-  // liaison et messages avec le QG en P2P.
+  // Vue Cockpit (Explorateur), au format téléphone : alerte la plus urgente,
+  // station Oryx, bracelet, balises GPS et robots calculés par le jumeau
+  // (mêmes valeurs que `curl <site>`), messages avec le QG en P2P.
   import { clock, demo, useClock } from '../lib/clock.svelte.js';
+  import Alerte from '../components/Alerte.svelte';
   import Balises from '../components/Balises.svelte';
   import Bracelet from '../components/Bracelet.svelte';
   import Liaison from '../components/Liaison.svelte';
@@ -12,21 +13,30 @@
 
   let { onquit } = $props();
   $effect(useClock);
+
+  const heure = $derived(
+    new Date(clock.now * 1000).toLocaleTimeString('fr-FR', { timeZone: 'Africa/Windhoek', hour: '2-digit', minute: '2-digit' }),
+  );
 </script>
 
-<main class="cockpit">
-  <header>
-    <h1>Cockpit</h1>
-    <button onclick={onquit} aria-label="Changer de rôle">Rôle</button>
+<main>
+  <header class="entete">
+    <div class="titre">
+      <span class="lbl">Mission « Seul dans le Namib » · explorateur</span>
+      <div class="ligne">
+        <h1>Cockpit</h1>
+        <span class="mono heure">{heure}</span>
+        <button onclick={onquit} aria-label="Changer de rôle">Rôle</button>
+      </div>
+    </div>
   </header>
 
-  <div class="liaison"><Liaison cible="qg" /></div>
-
-  {#if demo}
-    <p class="demo">Mode démo : horloge avancée au prochain {demo.kind}</p>
-  {/if}
-
-  <div class="sections">
+  <div class="cartes">
+    <Liaison cible="qg" />
+    {#if demo}
+      <p class="tag info demo">Mode démo : horloge avancée au prochain {demo.kind}</p>
+    {/if}
+    <Alerte now={clock.now} />
     <Station now={clock.now} />
     <Bracelet now={clock.now} />
     <Balises now={clock.now} />
@@ -36,16 +46,10 @@
 </main>
 
 <style>
-  .cockpit { padding-top: 24px; }
-  header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 16px; border-bottom: 2px solid var(--fg); }
-  h1 { margin: 0; font-size: 36px; line-height: 1; }
-  header button { min-height: 44px; border: 2px solid var(--fg); border-radius: 0; color: var(--fg); }
-  .liaison { padding: 14px 0; }
-  .demo { margin: 0 0 16px; padding: 12px; background: var(--accent); color: var(--fg); font-weight: 700; }
-  .sections :global(section) { border-top: 2px solid var(--fg); padding: 0 0 16px; }
-  .sections :global(h2) { gap: 12px; margin: 14px 0 8px; font-size: 20px; }
-  .sections :global(li) { border-color: #c9c8c2; }
-  .sections :global(input) { border-color: var(--fg); border-radius: 0; }
-  .sections :global(button.primary) { border: 2px solid var(--fg); border-radius: 0; background: var(--fg); color: var(--bg); }
-  .cockpit :global(button:focus-visible), .cockpit :global(input:focus-visible) { outline: 3px solid var(--warn); outline-offset: 3px; }
+  main { padding-top: 12px; }
+  .titre { flex: 1; }
+  .ligne { display: flex; align-items: center; gap: 12px; }
+  .ligne h1 { flex: 1; }
+  .heure { font-size: 24px; font-weight: 600; }
+  .demo { height: auto; padding: 8px 12px; font-size: 13px; justify-content: flex-start; }
 </style>

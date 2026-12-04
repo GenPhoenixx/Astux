@@ -1,7 +1,6 @@
 <script>
   // Messages Explorateur <-> QG, de navigateur à navigateur (Y.Array partagé,
-  // 100 derniers gardés). Vue minimale de test : l'IHM la remplacera par le
-  // widget Messages du design.
+  // 100 derniers gardés).
   import { p2p, envoyer, MAX_MESSAGES, MAX_TEXTE } from '../lib/p2p.svelte.js';
 
   let { destinataire, max = MAX_MESSAGES } = $props(); // destinataire : 'qg' | 'explorateur'
@@ -11,6 +10,7 @@
 
   const liste = $derived(p2p.messages.slice(-max));
   const enLigne = $derived(p2p.pairs.some((x) => x.role === destinataire));
+  const pour = $derived(destinataire === 'qg' ? 'au QG' : "à l'explorateur");
   const hm = (s) =>
     new Date(s * 1000).toLocaleTimeString('fr-FR', { timeZone: 'Africa/Windhoek', hour: '2-digit', minute: '2-digit' });
 
@@ -20,48 +20,36 @@
   }
 </script>
 
-<section>
-  <h2>Messages <span>direct, sans serveur</span></h2>
+<section class="card" aria-label="Messages">
+  <div class="chead c-grey">
+    <span class="lbl">Messages · direct, sans serveur</span>
+    <span class="tag out">{p2p.messages.length}</span>
+  </div>
   {#if liste.length === 0}
-    <p class="note">{p2p.pret ? 'Aucun message.' : 'Chargement de la copie locale…'}</p>
+    <p class="sub">{p2p.pret ? 'Aucun message.' : 'Chargement de la copie locale…'}</p>
   {:else}
-    <ol>
+    <ol class="msgs" role="log" aria-live="polite">
       {#each liste as m (m.id)}
-        <li class:moi={m.de === p2p.role}>
-          <span class="mono">{hm(m.t)} · {NOMS[m.de]}</span>
-          <span class="texte">{m.texte}</span>
-        </li>
+        <li><span class="mono sub">{hm(m.t)}</span><span><b>{NOMS[m.de]}</b> — {m.texte}</span></li>
       {/each}
     </ol>
   {/if}
-  <form onsubmit={soumettre}>
-    <input
-      bind:value={texte}
-      maxlength={MAX_TEXTE}
-      placeholder="Message {destinataire === 'qg' ? 'au QG' : "à l'explorateur"}"
-      aria-label="Message {destinataire === 'qg' ? 'au QG' : "à l'explorateur"}"
-      autocomplete="off"
-    />
+  <form class="send" onsubmit={soumettre}>
+    <label><span class="lbl">Message {pour}</span>
+      <input bind:value={texte} maxlength={MAX_TEXTE} placeholder="Écrire…" autocomplete="off" />
+    </label>
     <button class="primary" disabled={!texte.trim() || !p2p.code}>Envoyer</button>
   </form>
-  {#if !enLigne}
-    <p class="note">{NOMS[destinataire]} hors ligne : le message partira dès que vous serez connectés tous les deux.</p>
-  {/if}
+  <span class="foot">
+    {enLigne ? 'direct, de navigateur à navigateur' : `${NOMS[destinataire]} hors ligne : le message partira à la reconnexion`}
+  </span>
 </section>
 
 <style>
-  h2 { display: flex; justify-content: space-between; font-size: 1.1rem; margin: 24px 0 8px; }
-  h2 span { color: var(--muted); font-size: 0.85rem; font-weight: 400; }
-  ol { list-style: none; margin: 0; padding: 0; }
-  li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid #333; }
-  li.moi .mono { color: var(--accent); }
-  .mono { font-variant-numeric: tabular-nums; font-size: 0.85rem; color: var(--muted); }
-  .texte { overflow-wrap: anywhere; }
-  form { display: flex; gap: 8px; margin-top: 12px; }
-  input {
-    flex: 1; min-width: 0; min-height: 56px; padding: 0 12px; font: inherit;
-    color: var(--fg); background: transparent; border: 2px solid var(--muted); border-radius: 12px;
-  }
-  button:disabled { opacity: 0.4; cursor: default; }
-  .note { color: var(--muted); font-size: 0.85rem; }
+  .msgs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 17px; line-height: 1.35; }
+  .msgs li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; overflow-wrap: anywhere; }
+  .msgs .sub { padding-top: 3px; }
+  .send { display: flex; align-items: flex-end; gap: 8px; }
+  .send label { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .send button { min-height: 48px; }
 </style>

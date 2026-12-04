@@ -147,7 +147,7 @@ L'utilisateur choisit son rôle à l'ouverture : **Explorateur** ou **QG**. Les 
 
 **Ergonomie pour un utilisateur fatigué :** texte courant ≥ 17 px, zones tactiles ≥ 44 px (64 px pour SOS et danger), mode sombre sur noir pur (économie de batterie sur OLED), une action principale par écran, appui long pour confirmer les actions irréversibles. Le cockpit n'affiche que ce qui demande une action (gestion par exception).
 
-**Design :** direction « Relevé » (fond clair lisible en plein soleil, courbes de niveau, filets, chiffres en mono, orange = attention). La référence visuelle est `design/DESIGN.md`, avec les variables `design/tokens.css` et les maquettes HTML `design/maquettes/`.
+**Design :** thème de la maquette QG (`design/maquettes/qg.html`), appliqué à toutes les vues depuis le 4 déc. : fond bleu-gris, cartes blanches arrondies, en-têtes pastel, corail = attention, chiffres en mono. Variables et classes dans `web/src/app.css` ; référence `design/DESIGN.md`.
 
 ## 6. Jumeau numérique
 

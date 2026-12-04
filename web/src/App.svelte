@@ -29,31 +29,29 @@
 {:else if role === 'qg'}
   <StarCommand onquit={() => choose(null)} />
 {:else}
-  <main class="choice">
-    <h1>Cockpit Explorateur</h1>
-    <p>Mission « Seul dans le Namib ». Qui êtes-vous&nbsp;?</p>
-    <label>
-      Code mission
-      <input bind:value={code} maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" />
-    </label>
-    <p class="note">Explorateur et QG doivent avoir le même code : il relie les deux appareils et chiffre la mise en relation.</p>
-    <button class="primary" onclick={() => choose('explorateur')}>Explorateur</button>
-    <button onclick={() => choose('qg')}>QG — Star Command</button>
+  <main class="accueil">
+    <header class="entete">
+      <div>
+        <span class="lbl">Mission « Seul dans le Namib »</span>
+        <h1>Cockpit Explorateur</h1>
+      </div>
+    </header>
+    <section class="card">
+      <div class="chead c-sky"><span class="lbl">Rejoindre la mission</span></div>
+      <label class="champ">
+        <span class="lbl">Code mission</span>
+        <input bind:value={code} maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false" class="mono" />
+      </label>
+      <p class="sub">Explorateur et QG doivent avoir le même code : il relie les deux appareils et chiffre la mise en relation.</p>
+      <p>Qui êtes-vous&nbsp;?</p>
+      <button class="primary" onclick={() => choose('explorateur')}>Explorateur <span aria-hidden="true">→</span></button>
+      <button onclick={() => choose('qg')}>QG — Star Command <span aria-hidden="true">→</span></button>
+    </section>
   </main>
 {/if}
 
 <style>
-  .choice { display: flex; flex-direction: column; gap: 16px; padding-top: clamp(40px, 12vh, 120px); }
-  h1 { margin: 0; padding-bottom: 16px; border-bottom: 2px solid var(--fg); font-size: clamp(32px, 8vw, 44px); line-height: 1.05; }
-  p { color: var(--muted); margin: 0; }
-  label { display: grid; gap: 6px; font-size: 15px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-  input {
-    min-height: 56px; padding: 0 12px; font: 18px/1.4 'IBM Plex Mono', ui-monospace, monospace;
-    color: var(--fg); background: transparent; border: 2px solid var(--fg); border-radius: 0;
-    text-transform: none; letter-spacing: normal;
-  }
-  .note { font-size: 0.9rem; margin-bottom: 8px; }
-  button { border: 2px solid var(--fg); border-radius: 0; color: var(--fg); font-weight: 700; text-align: left; }
-  button.primary { background: var(--fg); color: var(--bg); }
-  button:focus-visible, input:focus-visible { outline: 3px solid var(--warn); outline-offset: 3px; }
+  .accueil { padding-top: clamp(24px, 10vh, 100px); }
+  .champ { display: flex; flex-direction: column; gap: 6px; }
+  .accueil button { display: flex; justify-content: space-between; align-items: center; min-height: 52px; font-size: 17px; }
 </style>
