@@ -1,5 +1,7 @@
 # Design « Relevé » — Cockpit Namib
 
+> **Thème appliqué (décision du 4 déc.)** : l'appli entière (accueil, cockpit, QG) reprend le thème « clinique » de la maquette QG (`maquettes/qg.html`, classes `.qg.med`) : fond `#E8EFF3`, cartes blanches arrondies (18 px) avec ombre légère, en-têtes de carte pastel (`c-coral` alerte, `c-teal` station, `c-blue` balises, `c-sky` robots, `c-grey` messages / bracelet), bandeau d'alerte corail `#C94B55`, boutons bleus `#3A74AD` arrondis (12 px), tuiles à icône ronde. Il remplace la règle « pas de cartes arrondies lisses » ci-dessous. Variables et classes : `web/src/app.css` (les noms suivent la maquette : `--ground`, `--ink`, `--card`, `.card`, `.chead`, `.tile`, `.row`, `.tag`, `.verdict`, `.alerte`). Le reste de ce document (gestion par exception, ergonomie, accessibilité, budget) s'applique toujours.
+
 Ce document est la référence visuelle et ergonomique du projet. Il complète `ARCHITECTURE.md`, qui reste la référence technique.
 
 - **Maquettes HTML** : `design/maquettes/` (ouvrir `index.html`).

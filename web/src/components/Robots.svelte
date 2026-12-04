@@ -1,7 +1,6 @@
 <script>
   // Robots CH2019 (sentinelle) et QrX16 (mule), jumeau numérique.
   // Mêmes valeurs que `curl <site>/robots`, calculées sur ce téléphone.
-  // Vue minimale de test : l'IHM la remplacera par le widget du design.
   import { ch2019, qrx16 } from '../lib/twin.js';
 
   let { now } = $props();
@@ -13,38 +12,46 @@
   const duree = (min) => `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, '0')}`;
   const mule = $derived(
     {
-      camp: q.battery < 100 ? 'au camp, en charge' : 'au camp, prête',
-      aller: `vers ${q.site} (${(q.dist / 1000).toFixed(1)} km)`,
-      site: `${q.site} : ${q.charge} kg chargés`,
-      retour: `retour de ${q.site}, ${q.charge} kg`,
+      camp: q.battery < 100 ? 'Au camp, en charge' : 'Au camp, prête',
+      aller: `Vers ${q.site} · ${(q.dist / 1000).toFixed(1).replace('.', ',')} km`,
+      site: `${q.site.charAt(0).toUpperCase() + q.site.slice(1)} · ${q.charge} kg chargés`,
+      retour: `Retour de ${q.site} · ${q.charge} kg`,
     }[q.etat],
   );
 </script>
 
-<section>
-  <h2>Robots</h2>
-  {#if c.serpent.start}
-    <p class="danger">Serpent détecté par CH2019 côté {c.serpent.cote}, à {Math.round(c.serpent.dist)} m du camp</p>
-  {/if}
-  <dl>
-    <dt>CH2019</dt>
-    <dd>
-      {c.etat === 'ronde' ? `ronde côté ${c.cote}, tour ${c.tour}` : 'en recharge aux panneaux'}
-      <span class="muted">· {c.battery} % · {c.etat === 'ronde' ? 'fin' : 'reprise'} dans {duree(c.next)}</span>
-    </dd>
-    <dt>QrX16</dt>
-    <dd>
-      {mule}
-      <span class="muted">· {q.battery} %{q.retour ? ` · retour ${hm(q.retour)}` : ''}</span>
-    </dd>
-  </dl>
+<section class="card" aria-label="Robots">
+  <div class="chead {c.serpent.start ? 'c-coral' : 'c-sky'}">
+    <span class="lbl">Robots · CH2019 · QrX16</span>
+    {#if c.serpent.start}<span class="mono" style="font-size:12px;font-weight:600">SERPENT</span>{/if}
+  </div>
+  <div>
+    {#if c.serpent.start}
+      <div class="row">
+        <span class="bang" aria-hidden="true">!</span>
+        <span class="rt"><span class="rm warn">Serpent détecté</span><span class="rd">côté {c.serpent.cote} · {Math.round(c.serpent.dist)} m du camp · {hm(c.serpent.start)}</span></span>
+      </div>
+    {/if}
+    <div class="row">
+      <span class="tag out">CH2019</span>
+      <span class="rt">
+        <span class="rm">{c.etat === 'ronde' ? `Ronde côté ${c.cote}, tour ${c.tour}` : 'En recharge aux panneaux'}</span>
+        <span class="rd">sentinelle · {c.etat === 'ronde' ? 'fin' : 'reprise'} dans {duree(c.next)}</span>
+      </span>
+      <span class="rr" class:warn={c.battery < 30}>{c.battery} %</span>
+    </div>
+    <div class="row">
+      <span class="tag out">QrX16</span>
+      <span class="rt">
+        <span class="rm">{mule}</span>
+        <span class="rd">mule{q.retour ? ` · retour au camp ${hm(q.retour)}` : ' · départs 06:00 et 17:00'}</span>
+      </span>
+      <span class="rr">{q.battery} %</span>
+    </div>
+  </div>
+  <span class="foot">positions calculées sur ce téléphone</span>
 </section>
 
 <style>
-  h2 { font-size: 1.1rem; margin: 24px 0 8px; }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 8px 0; }
-  dt { font-weight: 700; }
-  dd { margin: 0; font-variant-numeric: tabular-nums; }
-  .muted { color: var(--muted); }
-  .danger { color: var(--warn); font-weight: 700; }
+  .tag.out { width: 64px; color: var(--ink2); }
 </style>
