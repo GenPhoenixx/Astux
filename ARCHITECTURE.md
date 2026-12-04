@@ -161,13 +161,15 @@ Le sujet mentionne explicitement les robots et « quelques paramètres physiolog
 
 **Modèle des mesures**
 - Cycle jour/nuit : sinusoïde sur 24 h en heure de Namibie (UTC+2), minimum vers 3 h, maximum vers 15 h. L'air varie d'environ 20 °C la nuit à 45 °C l'après-midi, le sol monte jusqu'à 70 °C.
-- Hygrométrie : évolue à l'inverse de la température, entre 5 et 25 %.
+- Hygrométrie : évolue à l'inverse de la température, entre 5 et 25 % environ.
+- Station Oryx (`station(t)` / `Station(t)`) : sol 17 à 69 °C ; vent 0 à 30 km/h, plus fort l'après-midi, direction tirée chaque heure ; rafales ≈ 1,5 × vent ; pression ≈ 1009 hPa (bruit lent sur 1 h) et tendance sur 3 h ; min / max du jour échantillonnés toutes les 10 min ; risque de coup de chaleur modéré dès 35 °C, élevé dès 41 °C.
+- Bruit lent : même hash sur des fenêtres de `w` secondes (`slow`), pour les grandeurs qui varient lentement (pression).
 - Bruit : hash entier déterministe de `(seed, capteur, ⌊t / 10 s⌋)`, interpolé pour éviter les sauts.
 - Batteries : décharge linéaire depuis la dernière recharge, recharge solaire en journée pour le camp.
-- Balises GPS, implémentation actuelle (`tags(t)` / `Tags(t)`, à aligner sur le tableau ci-dessus : seuil de 10 m, alerte sous 30 %) : le sac est au camp (-24.73412, 15.29285). Dans le sac, la position flotte de ±1 m (bruit GPS). Toutes les 30 minutes, chaque balise a 8 % de chances d'avoir été oubliée à l'un des 4 endroits du camp (tente, atelier, panneaux, abri QrX16). L'objet est présent s'il est à 3 m du sac ou moins. La batterie suit un cycle propre à chaque objet, calculé en entiers (radio : −80 points en 40 h ; gourde : −25 points en 20 jours). Température interne : air + 2 °C dans le sac, air + 6 °C au soleil. Un objet est prêt s'il est présent avec au moins 50 % de batterie. Les longitudes utilisent un nombre fixe de mètres par degré, pour éviter des calculs trigonométriques qui pourraient diverger entre Go et JS.
-- Événements (rafale, vent de sable, orage) : un hash par fenêtre de 10 minutes, comparé à un seuil de probabilité. Un « mode démo » caché permet de forcer un événement.
+- Balises GPS (`balises(t)` / `Balises(t)`) : le sac (B1) est au camp (-24.73412, 15.29285). Avec l'explorateur, la position flotte de ±2 m. Toutes les 30 minutes, chaque objet sauf le sac a 8 % de chances d'avoir été oublié à la tente, aux panneaux ou à l'abri (30 à 55 m). Au-delà de 10 m, la balise passe en attention. La batterie perd 9 points par heure (100 % tiennent 11 h) et est rechargée selon un cycle propre à chaque balise (5 à 10 h), en entiers. Sous 30 %, la balise passe en attention. Les longitudes utilisent un nombre fixe de mètres par degré, pour éviter des calculs trigonométriques qui pourraient diverger entre Go et JS.
+- Événements, prévus à l'avance par un hash : **orage** un jour sur 2,5 environ, début entre 18 h et 21 h, durée 2 h ; **vent de sable** avec 15 % de chances par fenêtre de 4 h, durée 40 min, vent de 45 à 65 km/h, et pression qui baisse de 4 hPa dans l'heure qui précède. Alertes texte : Danger si l'événement est en cours ou commence dans les 30 min, Info avant. Le « mode démo » pour forcer un événement reste à faire.
 
-**Parité Go / JS :** le hash n'utilise que des entiers 32 bits (`Math.imul` et `>>> 0` en JS, `uint32` en Go), et les valeurs sont arrondies à 0,1 avant affichage. Un test compare les deux implémentations sur 1 000 instants.
+**Parité Go / JS :** le hash n'utilise que des entiers 32 bits (`Math.imul` et `>>> 0` en JS, `uint32` en Go), et les valeurs sont arrondies à 0,1 avant affichage. Un test compare les deux implémentations champ par champ sur 1 500 instants (2 jours serrés + 30 jours espacés).
 
 ```js
 // twin.js — même logique dans twin.go
@@ -271,10 +273,13 @@ Astux/
 │   ├── signal.go           # signalisation y-webrtc (WebSocket)
 │   ├── snapshot.go         # PUT/GET /api/snapshot, en mémoire
 │   ├── twin/
-│   │   ├── twin.go         # jumeau numérique (même formule que twin.js)
-│   │   └── twin_test.go    # parité Go / JS sur 1 000 instants
+│   │   ├── twin.go         # hash, bruit, air (même formule que twin.js)
+│   │   ├── station.go      # station météo Oryx et événements
+│   │   ├── balises.go      # balises GPS B1 à B6
+│   │   └── twin_test.go    # parité Go / JS sur 1 500 instants
 │   └── term/
-│       ├── render.go       # pages texte 80 colonnes
+│       ├── render.go       # pages texte 80 colonnes (/, /sortie, /help)
+│       ├── meteo.go        # bloc météo, alertes météo, page /meteo
 │       └── helpers.go      # line, title, bar, pad (en runes)
 ├── web/                    # Svelte + Vite
 │   ├── src/
