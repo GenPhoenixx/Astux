@@ -1,320 +1,684 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Relevé — Star Command</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&amp;display=swap">
-<style>
-body.solo{background:#F3F3F0;display:flex;justify-content:center}
-.sombre body.solo{background:#000}
-body.solo .phone{outline:0}
-body.solo .qg{outline:0}
-body{margin:0;background:#E4E3DD;color:#121212;font-family:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif}
-a{color:inherit}
-.board{max-width:1400px;margin:0 auto;padding:32px clamp(16px,3vw,40px) 64px;display:flex;flex-direction:column;gap:36px}
-.intro{display:flex;flex-direction:column;gap:8px;max-width:820px;border-bottom:2px solid #121212;padding-bottom:18px}
-.intro h1{margin:0;font-size:clamp(30px,4vw,44px);line-height:1}
-.intro p{margin:0;font-size:17px;line-height:1.45;color:#4A4A46}
-.intro ul{margin:4px 0 0;padding-left:20px;font-size:17px;line-height:1.45}
-.phones{display:flex;flex-wrap:wrap;gap:36px;justify-content:center}
-.frame{margin:0;display:flex;flex-direction:column;gap:10px}
-.frame.wide{width:100%}
-figcaption{font-size:16px;font-weight:600}
-figcaption .mono{display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;background:#121212;color:#F3F3F0;font-size:13px;margin-right:4px}
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Relevé — Star Command</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&amp;display=swap">
+    <style>
+        body.solo{background:#F3F3F0;display:flex;justify-content:center}
+        .sombre body.solo{background:#000}
+        body.solo .phone{outline:0}
+        body.solo .qg{outline:0}
+        body{margin:0;background:#E4E3DD;color:#121212;font-family:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif}
+        a{color:inherit}
+        .board{max-width:1400px;margin:0 auto;padding:32px clamp(16px,3vw,40px) 64px;display:flex;flex-direction:column;gap:36px}
+        .intro{display:flex;flex-direction:column;gap:8px;max-width:820px;border-bottom:2px solid #121212;padding-bottom:18px}
+        .intro h1{margin:0;font-size:clamp(30px,4vw,44px);line-height:1}
+        .intro p{margin:0;font-size:17px;line-height:1.45;color:#4A4A46}
+        .intro ul{margin:4px 0 0;padding-left:20px;font-size:17px;line-height:1.45}
+        .phones{display:flex;flex-wrap:wrap;gap:36px;justify-content:center}
+        .frame{margin:0;display:flex;flex-direction:column;gap:10px}
+        .frame.wide{width:100%}
+        figcaption{font-size:16px;font-weight:600}
+        figcaption .mono{display:inline-flex;width:24px;height:24px;align-items:center;justify-content:center;background:#121212;color:#F3F3F0;font-size:13px;margin-right:4px}
 
-.rv{--ground:#F3F3F0;--ink:#121212;--ink2:#4A4A46;--rule:#121212;--hair:#C9C8C2;--accent:#F25C05;--onaccent:#121212;--accent-text:#A63A00;--blue:#1F5FCC;--danger:#C8211B;--contour:rgba(18,18,18,.11);--onink:#F3F3F0;
-  background:var(--ground);color:var(--ink);font-family:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif}
-.sombre .rv{--ground:#000000;--ink:#E6E4DE;--ink2:#A3A19A;--rule:#E6E4DE;--hair:#34332F;--accent:#F25C05;--onaccent:#000000;--accent-text:#FF8A3D;--blue:#7FA6FF;--contour:rgba(230,228,222,.10);--onink:#000000}
-.rv *{box-sizing:border-box}
-.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
-.lbl{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
-.sub{color:var(--ink2);font-size:13px}
-.blue{color:var(--blue);font-size:14px;font-weight:600}
+        .rv{--ground:#F3F3F0;--ink:#121212;--ink2:#4A4A46;--rule:#121212;--hair:#C9C8C2;--accent:#F25C05;--onaccent:#121212;--accent-text:#A63A00;--blue:#1F5FCC;--danger:#C8211B;--contour:rgba(18,18,18,.11);--onink:#F3F3F0;
+            background:var(--ground);color:var(--ink);font-family:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif}
+        .sombre .rv{--ground:#000000;--ink:#E6E4DE;--ink2:#A3A19A;--rule:#E6E4DE;--hair:#34332F;--accent:#F25C05;--onaccent:#000000;--accent-text:#FF8A3D;--blue:#7FA6FF;--contour:rgba(230,228,222,.10);--onink:#000000}
+        .rv *{box-sizing:border-box}
+        .mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+        .lbl{font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+        .sub{color:var(--ink2);font-size:13px}
+        .blue{color:var(--blue);font-size:14px;font-weight:600}
 
-/* Téléphone */
-.phone{width:390px;height:844px;position:relative;overflow:hidden;display:flex;flex-direction:column;outline:1px solid #121212}
-.scroll{flex:1;overflow-y:auto;position:relative;padding-bottom:20px;scrollbar-width:thin}
-.contours{position:absolute;top:0;left:0;stroke:var(--contour);stroke-width:1.2;pointer-events:none}
-.ph-head{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:44px 20px 12px}
-.ph-head>div{display:flex;flex-direction:column;gap:3px}
-.ph-head h1{margin:0;font-size:32px;font-weight:700;line-height:1.05}
-.sos{flex:none;width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid var(--ink);background:var(--ground);color:var(--ink);font-family:inherit;cursor:pointer}
-.sos span{font-size:20px;font-weight:700;letter-spacing:.06em}.sos small{font-size:12px;color:var(--ink2)}
-.alerte{position:relative;margin:0 16px;padding:12px 16px 14px;display:flex;flex-direction:column;gap:4px;background:var(--accent);color:var(--onaccent)}
-.al-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.al-k{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
-.al-t{font-size:12px;font-weight:600;padding:2px 6px;border:1.5px solid currentColor}
-.al-title{font-size:42px;font-weight:700;line-height:1}
-.alerte p{margin:0;font-size:18px;line-height:1.3;font-weight:500}
-.wlist{position:relative;margin:14px 16px 0;display:flex;flex-direction:column}
-.tabs{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:20px;border-top:2px solid var(--rule);background:var(--ground)}
-.tab{height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink2);text-decoration:none;font-size:13px;font-weight:500}
-.tab[aria-current]{color:var(--ink);font-weight:700;box-shadow:inset 0 4px 0 var(--ink)}
+        /* Téléphone */
+        .phone{width:390px;height:844px;position:relative;overflow:hidden;display:flex;flex-direction:column;outline:1px solid #121212}
+        .scroll{flex:1;overflow-y:auto;position:relative;padding-bottom:20px;scrollbar-width:thin}
+        .contours{position:absolute;top:0;left:0;stroke:var(--contour);stroke-width:1.2;pointer-events:none}
+        .ph-head{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:44px 20px 12px}
+        .ph-head>div{display:flex;flex-direction:column;gap:3px}
+        .ph-head h1{margin:0;font-size:32px;font-weight:700;line-height:1.05}
+        .sos{flex:none;width:64px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2px solid var(--ink);background:var(--ground);color:var(--ink);font-family:inherit;cursor:pointer}
+        .sos span{font-size:20px;font-weight:700;letter-spacing:.06em}.sos small{font-size:12px;color:var(--ink2)}
+        .alerte{position:relative;margin:0 16px;padding:12px 16px 14px;display:flex;flex-direction:column;gap:4px;background:var(--accent);color:var(--onaccent)}
+        .al-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+        .al-k{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+        .al-t{font-size:12px;font-weight:600;padding:2px 6px;border:1.5px solid currentColor}
+        .al-title{font-size:42px;font-weight:700;line-height:1}
+        .alerte p{margin:0;font-size:18px;line-height:1.3;font-weight:500}
+        .wlist{position:relative;margin:14px 16px 0;display:flex;flex-direction:column}
+        .tabs{flex:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding-bottom:20px;border-top:2px solid var(--rule);background:var(--ground)}
+        .tab{height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink2);text-decoration:none;font-size:13px;font-weight:500}
+        .tab[aria-current]{color:var(--ink);font-weight:700;box-shadow:inset 0 4px 0 var(--ink)}
 
-/* Widget */
-.w{display:flex;flex-direction:column;border-top:2px solid var(--rule);min-width:0}
-.wlist .w:last-child{border-bottom:1px solid var(--hair)}
-.w-head{all:unset;box-sizing:border-box;width:100%;min-height:64px;display:grid;grid-template-columns:minmax(0,1fr) auto 32px;align-items:center;gap:12px;padding:8px 0;cursor:pointer;color:var(--ink)}
-.w-head.static{grid-template-columns:minmax(0,1fr) auto;cursor:default}
-.w-head:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.w-sum{display:flex;flex-direction:column;gap:2px;min-width:0}
-.w-line{font-size:18px;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.w-line.big2{font-size:21px;font-weight:700}
-.w-right{display:flex;align-items:center;gap:8px}
-.w-k{display:flex;align-items:center;gap:8px;min-width:0}
-.w-k .tag{height:18px;padding:0 5px;font-size:11px}
-.w-val{font-size:24px;font-weight:600;line-height:1}
-.w-val.warn{color:var(--accent-text)}
-.w-tog{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);font-size:20px;font-weight:600;line-height:1}
-.w-tog::before{content:'+'}
-.w.open .w-tog{background:var(--ink);color:var(--onink)}
-.w.open .w-tog::before{content:'−'}
-.w-body{display:none;flex-direction:column;gap:10px;padding:10px 0 16px;border-top:1px solid var(--hair)}
-.w.open .w-body,.w-body.show{display:flex}
-.w-peek{padding:0 0 12px}
-.w.open .w-peek{display:none}
+        /* Widget */
+        .w{display:flex;flex-direction:column;border-top:2px solid var(--rule);min-width:0}
+        .wlist .w:last-child{border-bottom:1px solid var(--hair)}
+        .w-head{all:unset;box-sizing:border-box;width:100%;min-height:64px;display:grid;grid-template-columns:minmax(0,1fr) auto 32px;align-items:center;gap:12px;padding:8px 0;cursor:pointer;color:var(--ink)}
+        .w-head.static{grid-template-columns:minmax(0,1fr) auto;cursor:default}
+        .w-head:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+        .w-sum{display:flex;flex-direction:column;gap:2px;min-width:0}
+        .w-line{font-size:18px;font-weight:600;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .w-line.big2{font-size:21px;font-weight:700}
+        .w-right{display:flex;align-items:center;gap:8px}
+        .w-k{display:flex;align-items:center;gap:8px;min-width:0}
+        .w-k .tag{height:18px;padding:0 5px;font-size:11px}
+        .w-val{font-size:24px;font-weight:600;line-height:1}
+        .w-val.warn{color:var(--accent-text)}
+        .w-tog{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);font-size:20px;font-weight:600;line-height:1}
+        .w-tog::before{content:'+'}
+        .w.open .w-tog{background:var(--ink);color:var(--onink)}
+        .w.open .w-tog::before{content:'−'}
+        .w-body{display:none;flex-direction:column;gap:10px;padding:10px 0 16px;border-top:1px solid var(--hair)}
+        .w.open .w-body,.w-body.show{display:flex}
+        .w-peek{padding:0 0 12px}
+        .w.open .w-peek{display:none}
 
-.tag{flex:none;display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 7px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;font-weight:600}
-.tag.att{background:var(--accent);color:var(--onaccent)}
-.tag.info{border:1.5px solid var(--blue);color:var(--blue);width:52px}
-.tag.out{border:1.5px solid var(--ink)}
-.ok{flex:none;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:var(--onink)}
-.bang{flex:none;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--onaccent);font-weight:700;font-size:17px}
-.row{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--hair)}
-.row.last{border-bottom:0}
-.row>.tag.att,.row>.ok,.row>.bang{width:44px}
-.row>.ok,.row>.bang{width:26px;margin:0 9px}
-.rt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
-.rm{font-size:18px;font-weight:600;line-height:1.15}
-.rd{font-size:13px;color:var(--ink2)}
-.rr{flex:none;font-size:13px;font-weight:600}
-.warn{color:var(--accent-text)}
+        .tag{flex:none;display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 7px;font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:12px;font-weight:600}
+        .tag.att{background:var(--accent);color:var(--onaccent)}
+        .tag.info{border:1.5px solid var(--blue);color:var(--blue);width:52px}
+        .tag.out{border:1.5px solid var(--ink)}
+        .ok{flex:none;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;background:var(--ink);color:var(--onink)}
+        .bang{flex:none;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:var(--onaccent);font-weight:700;font-size:17px}
+        .row{display:flex;align-items:center;gap:12px;min-height:56px;border-bottom:1px solid var(--hair)}
+        .row.last{border-bottom:0}
+        .row>.tag.att,.row>.ok,.row>.bang{width:44px}
+        .row>.ok,.row>.bang{width:26px;margin:0 9px}
+        .rt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+        .rm{font-size:18px;font-weight:600;line-height:1.15}
+        .rd{font-size:13px;color:var(--ink2)}
+        .rr{flex:none;font-size:13px;font-weight:600}
+        .warn{color:var(--accent-text)}
 
-.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-.hero>div{display:flex;flex-direction:column;gap:4px}
-.big{font-size:52px;font-weight:600;line-height:1}.big small{font-size:24px}
-.mm{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-bottom:6px;font-size:13px;color:var(--ink2)}
-.cap{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--rule)}
-.cells.four{grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--hair)}
-.cell{display:flex;flex-direction:column;gap:3px;padding:8px 8px 10px 0;border-bottom:1px solid var(--hair)}
-.cell:nth-child(even){padding-left:12px;border-left:1px solid var(--hair)}
-.cells.four .cell{border-bottom:0;padding-left:10px;border-left:1px solid var(--hair)}
-.cells.four .cell:first-child{padding-left:0;border-left:0}
-.mid{font-size:26px;font-weight:600;line-height:1}.mid small{font-size:15px}
-.wtxt{font-size:14px;font-weight:600;color:var(--accent-text)}
-.cell .sub{font-size:14px}
-.foot{font-size:12.5px;color:var(--ink2)}
-.verdict{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:var(--accent);color:var(--onaccent)}
-.verdict .vt{font-size:26px;font-weight:700;line-height:1}
-.verdict .mono{font-size:14px;font-weight:600}
-.verdict.small .vt{font-size:21px}
-.btn1{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--ink);color:var(--onink);font-size:17px;font-weight:700;text-decoration:none}
-.btn2{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border:2px solid var(--ink);color:var(--ink);font-size:16px;font-weight:700;text-decoration:none}
-.btn3{flex:none;height:44px;padding:0 14px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
-.btnS{flex:none;height:48px;padding:0 18px;border:0;background:var(--ink);color:var(--onink);font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
-.msgs{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px 10px;font-size:17px;line-height:1.35}
-.msgs .sub{padding-top:3px}
-.send{display:flex;align-items:flex-end;gap:8px}
-.send label{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
-.send input{height:48px;padding:0 12px;border:2px solid var(--ink);background:var(--ground);color:var(--ink);font-family:inherit;font-size:17px;min-width:0}
-.peekmsg{margin:0;font-size:17px;line-height:1.35}
+        .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+        .hero>div{display:flex;flex-direction:column;gap:4px}
+        .big{font-size:52px;font-weight:600;line-height:1}.big small{font-size:24px}
+        .mm{display:flex;flex-direction:column;align-items:flex-end;gap:4px;padding-bottom:6px;font-size:13px;color:var(--ink2)}
+        .cap{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+        .cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--rule)}
+        .cells.four{grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--hair)}
+        .cell{display:flex;flex-direction:column;gap:3px;padding:8px 8px 10px 0;border-bottom:1px solid var(--hair)}
+        .cell:nth-child(even){padding-left:12px;border-left:1px solid var(--hair)}
+        .cells.four .cell{border-bottom:0;padding-left:10px;border-left:1px solid var(--hair)}
+        .cells.four .cell:first-child{padding-left:0;border-left:0}
+        .mid{font-size:26px;font-weight:600;line-height:1}.mid small{font-size:15px}
+        .wtxt{font-size:14px;font-weight:600;color:var(--accent-text)}
+        .cell .sub{font-size:14px}
+        .foot{font-size:12.5px;color:var(--ink2)}
+        .verdict{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:var(--accent);color:var(--onaccent)}
+        .verdict .vt{font-size:26px;font-weight:700;line-height:1}
+        .verdict .mono{font-size:14px;font-weight:600}
+        .verdict.small .vt{font-size:21px}
+        .btn1{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--ink);color:var(--onink);font-size:17px;font-weight:700;text-decoration:none}
+        .btn2{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border:2px solid var(--ink);color:var(--ink);font-size:16px;font-weight:700;text-decoration:none}
+        .btn3{flex:none;height:44px;padding:0 14px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-family:inherit;font-size:15px;font-weight:600;cursor:pointer}
+        .btnS{flex:none;height:48px;padding:0 18px;border:0;background:var(--ink);color:var(--onink);font-family:inherit;font-size:16px;font-weight:700;cursor:pointer}
+        .msgs{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px 10px;font-size:17px;line-height:1.35}
+        .msgs .sub{padding-top:3px}
+        .send{display:flex;align-items:flex-end;gap:8px}
+        .send label{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
+        .send input{height:48px;padding:0 12px;border:2px solid var(--ink);background:var(--ground);color:var(--ink);font-family:inherit;font-size:17px;min-width:0}
+        .peekmsg{margin:0;font-size:17px;line-height:1.35}
 
-/* QG */
-.qg{width:100%;outline:1px solid #121212}
-.qg-in{max-width:1320px;margin:0 auto;padding:28px clamp(16px,3vw,40px) 32px;display:flex;flex-direction:column;gap:24px}
-.qg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));grid-auto-flow:dense;gap:28px 32px;align-items:start}
-.qg-grid .w.open{grid-column:1/-1}
-.qg .w-head{min-height:60px}
-.split{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:flex-start}
-.split>:first-child{flex:1 1 300px;max-width:460px}
-.split>:last-child{flex:2 1 460px;min-width:0}
-.tablewrap{display:flex;flex-direction:column;gap:8px;min-width:0;overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:16px}
-th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);padding:0 10px 6px 0;border-bottom:2px solid var(--rule);white-space:nowrap}
-td{padding:0 10px 0 0;height:52px;border-bottom:1px solid var(--hair);white-space:nowrap}
-td.b{font-weight:600}
-td .tag.att{width:44px}
-.note{font-size:15px}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-.qg-foot{display:flex;flex-wrap:wrap;gap:8px 28px;padding-top:14px;border-top:2px solid var(--rule);font-size:15px;color:var(--ink2)}
-.qg-foot strong{color:var(--ink)}
-</style>
+        /* QG */
+        .qg{width:100%;outline:1px solid #121212}
+        .qg-in{max-width:1320px;margin:0 auto;padding:28px clamp(16px,3vw,40px) 32px;display:flex;flex-direction:column;gap:24px}
+        .qg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));grid-auto-flow:dense;gap:28px 32px;align-items:start}
+        .qg-grid .w.open{grid-column:1/-1}
+        .qg .w-head{min-height:60px}
+        .split{display:flex;flex-wrap:wrap;gap:20px 32px;align-items:flex-start}
+        .split>:first-child{flex:1 1 300px;max-width:460px}
+        .split>:last-child{flex:2 1 460px;min-width:0}
+        .tablewrap{display:flex;flex-direction:column;gap:8px;min-width:0;overflow-x:auto}
+        table{width:100%;border-collapse:collapse;font-size:16px}
+        th{text-align:left;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);padding:0 10px 6px 0;border-bottom:2px solid var(--rule);white-space:nowrap}
+        td{padding:0 10px 0 0;height:52px;border-bottom:1px solid var(--hair);white-space:nowrap}
+        td.b{font-weight:600}
+        td .tag.att{width:44px}
+        .note{font-size:15px}
+        .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+        .qg-foot{display:flex;flex-wrap:wrap;gap:8px 28px;padding-top:14px;border-top:2px solid var(--rule);font-size:15px;color:var(--ink2)}
+        .qg-foot strong{color:var(--ink)}
+
+        /* Tableau de bord (tablette / QG) */
+        [hidden]{display:none!important}
+        .bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px 20px}
+        .bar h2{margin:0;font-size:22px;font-weight:700}
+        .bar-r{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+        .seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--ink)}
+        .seg button,.bt{height:44px;padding:0 16px;border:0;background:transparent;color:var(--ink);font-family:inherit;font-size:16px;font-weight:600;cursor:pointer}
+        .seg button[aria-pressed="true"]{background:var(--ink);color:var(--onink);font-weight:700}
+        .bt{border:2px solid var(--ink)}
+        .seg button:focus-visible,.bt:focus-visible,.btn3:focus-visible,svg.ch:focus-visible,.btn1:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+        .dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:20px 24px;align-items:stretch}
+        .card{display:flex;flex-direction:column;gap:12px;min-width:0;padding:0 14px 14px;border:1px solid var(--hair);border-top:2px solid var(--rule);background:var(--ground)}
+        .card.full{grid-column:1/-1}
+        .chead{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;margin:0 -14px;padding:0 14px}
+        .chead.att{background:var(--accent);color:var(--onaccent)}
+        .chead.att .lbl{color:var(--onaccent)}
+        .chead .lbl{font-size:13px}
+        .read{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+        .read .v{font-size:36px;font-weight:600;line-height:1}.read .v small{font-size:18px}
+        svg.ch{width:100%;height:auto;display:block;touch-action:pan-y}
+        .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+        .tile{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--hair);min-width:0}
+        .tile .ico{flex:none;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink)}
+        .tile .ico.a{background:var(--accent);color:var(--onaccent);border-color:var(--ink)}
+        .tile div{display:flex;flex-direction:column;gap:2px;min-width:0}
+        .tile .mid{font-size:24px}
+        .prow{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--hair)}
+        .prow .rt{flex:1}
+        .prow .pct{flex:none;font-size:16px;font-weight:600}
+        .cardfoot{margin-top:auto}
+        .empty{margin:0;padding:12px 0;font-size:17px}
+
+        /* Thème « clinique » du tableau de bord (comme la maquette) */
+        .qg.med{--ground:#E8EFF3;--card:#FFFFFF;--ink:#22333D;--ink2:#5B6E79;--rule:#22333D;--hair:#DCE5EA;--accent:#C94B55;--onaccent:#FFFFFF;--accent-text:#B8323D;--blue:#2F6FA8;--contour:rgba(34,51,61,.08);--onink:#FFFFFF;--btn:#3A74AD;--onbtn:#FFFFFF;
+            --h-coral:#F2A9AE;--t-coral:#5A1A22;--h-teal:#BDE4E4;--t-teal:#1F5B5B;--h-sky:#CFE3F1;--t-sky:#25506F;--h-grey:#DCE5EA;--t-grey:#34464F;--h-blue:#9CC3E3;--t-blue:#163A57}
+        .sombre .qg.med{--ground:#0E171C;--card:#17242B;--ink:#E4EDF1;--ink2:#9DB0BA;--rule:#E4EDF1;--hair:#2A3B44;--accent:#E0707A;--onaccent:#1A0B0D;--accent-text:#F0959C;--blue:#8CBCE6;--contour:rgba(228,237,241,.08);--onink:#0E171C;--btn:#8CBCE6;--onbtn:#0E171C;
+            --h-coral:#4A2A2F;--t-coral:#F6C3C7;--h-teal:#1F4444;--t-teal:#BFE6E6;--h-sky:#1F3A4D;--t-sky:#C6E0F2;--h-grey:#2A3841;--t-grey:#D5E0E6;--h-blue:#25435C;--t-blue:#C9DFF2}
+        .qg.med header{border-bottom:0;padding-bottom:4px}
+        .qg.med .bar{padding:12px 16px;background:var(--card);border-radius:18px;box-shadow:0 6px 20px rgba(40,70,90,.10)}
+        .qg.med .seg{border:0;border-radius:12px;overflow:hidden;background:var(--ground)}
+        .qg.med .seg button[aria-pressed="true"]{background:var(--btn);color:var(--onbtn)}
+        .qg.med .bt{border:1.5px solid var(--hair);border-radius:12px}
+        .qg.med .card{border:0;border-radius:18px;background:var(--card);overflow:hidden;padding:0 16px 16px;box-shadow:0 6px 20px rgba(40,70,90,.10)}
+        .qg.med .chead{margin:0 -16px;padding:0 16px;min-height:50px}
+        .c-coral{background:var(--h-coral);color:var(--t-coral)}.c-teal{background:var(--h-teal);color:var(--t-teal)}.c-sky{background:var(--h-sky);color:var(--t-sky)}.c-grey{background:var(--h-grey);color:var(--t-grey)}.c-blue{background:var(--h-blue);color:var(--t-blue)}
+        .qg.med .chead .lbl,.qg.med .chead .blue,.qg.med .chead .sub{color:inherit}
+        .qg.med .chead .tag.out{border-color:currentColor}
+        .qg.med .tag.att{background:var(--accent);color:var(--onaccent);border-radius:6px}
+        .qg.med .tag.info,.qg.med .tag.out{border-radius:6px}
+        .qg.med .tile{border:0;border-radius:14px;background:var(--ground)}
+        .qg.med .tile .ico{border:0;border-radius:50%;width:42px;height:42px}
+        .qg.med .tile:nth-child(1) .ico{background:#F7D2D5;color:#B8323D}
+        .qg.med .tile:nth-child(2) .ico{background:#FBE3C8;color:#9A5A12}
+        .qg.med .tile:nth-child(3) .ico{background:#D6E6F4;color:#25506F}
+        .qg.med .tile:nth-child(4) .ico{background:#E3DDF3;color:#4B3C8A}
+        .qg.med .verdict{border-radius:12px}
+        .qg.med .bang,.qg.med .ok{border-radius:50%}
+        .qg.med .btn1{border-radius:12px;background:var(--btn);color:var(--onbtn)}
+        .qg.med .btn3{border:1.5px solid var(--blue);color:var(--blue);border-radius:10px}
+        .qg.med .qg-foot{border-top:1px solid var(--hair)}
+        #c1,#d1{--lc:#2E9C9C;--fc:rgba(46,156,156,.16)}#c2,#d2{--lc:#D4565F;--fc:rgba(212,86,95,.14)}#c3,#d3{--lc:#4A86BE;--fc:rgba(74,134,190,.16)}
+        .qg.med #bars{--bar:#5FB3B3;--barw:#E58A92}
+
+        /* Vue liste : même thème que le tableau */
+        .qg.med .qg-grid{grid-template-columns:minmax(0,1fr);max-width:820px;width:100%;margin:0 auto;gap:16px}
+        .qg.med .qg-grid .w{border:0;border-radius:18px;background:var(--card);overflow:hidden;box-shadow:0 6px 20px rgba(40,70,90,.10)}
+        .qg.med .w-head{padding:8px 16px;min-height:64px;background:var(--h-grey);color:var(--t-grey)}
+        .qg.med .w-head .lbl,.qg.med .w-head .sub,.qg.med .w-head .w-val.warn{color:inherit}
+        .qg.med .w-head:focus-visible{outline-offset:-4px}
+        .qg.med .w.fixed .w-head{background:var(--h-coral);color:var(--t-coral)}
+        .qg.med .w[data-w=ba] .w-head{background:var(--h-blue);color:var(--t-blue)}
+        .qg.med .w[data-w=st] .w-head{background:var(--h-teal);color:var(--t-teal)}
+        .qg.med .w[data-w=so] .w-head{background:var(--h-sky);color:var(--t-sky)}
+        .qg.med .w[data-w=me] .w-head{background:var(--h-grey);color:var(--t-grey)}
+        .qg.med .w-tog{border:2px solid currentColor;border-radius:50%;color:inherit}
+        .qg.med .w.open .w-tog{background:currentColor}
+        .qg.med .w.open .w-tog::before{color:var(--card)}
+        .qg.med .w-peek{padding:12px 16px}
+        .qg.med .w-body{padding:12px 16px 16px;border-top:0}
+        .qg.med .w.fixed .w-body{padding-top:4px}
+        .qg.med .cells{border-top:1px solid var(--hair)}
+        .qg.med .btnS{background:var(--btn);color:var(--onbtn);border-radius:12px}
+        .qg.med .send input{border:1.5px solid var(--hair);border-radius:12px;background:var(--ground)}
+        .qg.med .w .tag.att{background:var(--accent);color:var(--onaccent);border-radius:6px}
+        .qg.med .w-head .tag.att{background:var(--accent);color:var(--onaccent)}
+        .qg.med table th{border-bottom:1px solid var(--hair)}
+        .qg.med .qg-grid svg[role=img]{border-radius:12px;border-color:var(--hair)}
+
+        /* Urgence, messagerie, sortie, tâches, carte */
+        .qg .alerte{margin:0}
+        .qg.med .alerte{border-radius:18px;box-shadow:0 6px 20px rgba(40,70,90,.10)}
+        .qg.med .bar{position:sticky;top:8px;z-index:20}
+        .card,.w{scroll-margin-top:110px}
+        @media(max-width:700px){.qg.med .bar{position:static}.card,.w{scroll-margin-top:12px}}
+        .links{display:flex;flex-wrap:wrap;gap:8px}
+        .links a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1.5px solid var(--hair);border-radius:12px;background:var(--card,var(--ground));color:var(--ink);font-size:16px;font-weight:600;text-decoration:none}
+        .links a:hover{color:var(--accent-text)}
+        .links a:focus-visible,.chk:focus-visible,.dg-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+        .sos{position:relative;overflow:hidden;width:64px;height:64px}
+        .sos>span,.sos>small{position:relative}.sos small{white-space:nowrap;font-size:11px}
+        .qg.med .sos{border:2px solid var(--accent);border-radius:14px;color:var(--accent-text);background:var(--card)}
+        .hf{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(200,33,27,.3);pointer-events:none}
+        .tag.dg{background:#C8211B;color:#fff;border-radius:6px}
+        .prow>.tag{width:62px}
+        .prow:last-child{border-bottom:0}
+        .acts{flex:none;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px}
+        .chk{flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;cursor:pointer;color:var(--onink)}
+        .bx{width:26px;height:26px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink);background:var(--card,var(--ground))}
+        .chk[aria-checked=true] .bx{background:var(--ink)}
+        .qg.med .bx{border-radius:8px}
+        .rm.done{text-decoration:line-through;color:var(--ink2)}
+        .vrow,.secH{display:flex;justify-content:space-between;align-items:center;gap:8px}
+        .secH{padding-top:8px;border-bottom:1px solid var(--rule)}
+        .shared{display:flex;align-items:flex-start;gap:10px;font-size:15px;line-height:1.3;padding-top:10px;border-top:1px solid var(--hair)}
+        .shared svg{flex:none;margin-top:1px}
+        button.btn1{width:100%;border:0;font-family:inherit;cursor:pointer}
+        .qg .btn1[disabled]{background:transparent;color:var(--ink2);border:2px dashed var(--ink2);cursor:not-allowed}
+        .verdict.rdy{background:var(--ink);color:var(--onink)}
+        .msgs[data-msgs]{max-height:280px;overflow-y:auto}
+        .mapbox{display:flex;flex-direction:column;gap:10px;min-width:0}
+        .mapbox .seg{max-width:360px}
+        .tw{min-width:0}
+        @media(min-width:1000px){.dash .span2{grid-column:span 2}}
+        #danger{position:fixed;inset:0;z-index:100;background:#C8211B;color:#fff;overflow:auto;font-family:'IBM Plex Sans Condensed','Arial Narrow',system-ui,sans-serif}
+        .dg-in{box-sizing:border-box;max-width:760px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px;padding:52px 20px 28px}
+        .dg-top{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:600}
+        .dg-tag{padding:4px 8px;border:2px solid #fff;font-size:14px}
+        #danger h2{margin:0;font-size:clamp(44px,9vw,72px);font-weight:700;line-height:.95}
+        #danger p{margin:0;font-size:22px;line-height:1.3;font-weight:500}
+        .dg-l{display:flex;flex-direction:column;gap:4px;padding-top:12px;border-top:1px solid rgba(255,255,255,.5);font-size:14px}
+        .dg-btn{position:relative;overflow:hidden;margin-top:auto;height:76px;border:0;background:#fff;color:#C8211B;font-family:inherit;font-size:22px;font-weight:700;cursor:pointer}
+        .dg-btn span{position:relative}
+        .dg-f{text-align:center;font-size:15px}
+    </style>
 </head>
 <body class="solo">
-<div class="rv qg" data-group>
-<div class="qg-in">
-<header style="position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 16px; border-bottom: 2px solid var(--rule); overflow: hidden">
-<svg aria-hidden="true" width="420" height="120" viewBox="0 0 420 120" fill="none" style="position: absolute; right: 120px; top: -28px; stroke: var(--contour); stroke-width: 1.2; pointer-events: none">
-<path d="M210 54c30-4 52 10 50 26s-28 24-56 22-42-12-40-26 18-18 46-22z"></path>
-<path d="M206 32c46-6 80 14 78 40s-42 38-84 34-66-20-62-42 24-26 68-32z"></path>
-<path d="M200 8c62-8 108 18 106 54s-56 52-114 48-90-28-84-58 30-36 92-44z"></path>
-<path d="M194-16c78-10 136 22 134 68s-72 66-144 60-114-36-106-74 38-44 116-54z"></path>
-</svg>
-<div style="position: relative; display: flex; flex-direction: column; gap: 4px">
-<span class="lbl">Mission « Seul dans le Namib » · QG</span>
-<h1 style="margin: 0; font-size: clamp(32px, 4vw, 46px); font-weight: 700; line-height: 1">Star Command</h1>
-</div>
-<div style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px">
-<span style="display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: var(--ink)"></span>Explorateur en ligne</span>
-<span class="mono" style="font-size: 14px; color: var(--ink2)">liaison directe · 14:42:07</span>
-<span class="mono" style="font-size: 24px; font-weight: 600">14:42</span>
-</div>
-</header>
-<div class="qg-grid">
-<section class="w fixed">
-<div class="w-head static"><span class="w-sum"><span class="lbl">Alertes</span><span class="w-line big2">À traiter</span></span><span class="w-right"><span class="mono w-val">2</span></span></div>
-<div class="w-body show">
-<div class="row"><span class="tag att">ATT.</span><span class="rt"><span class="rm">Chaleur élevée au camp</span><span class="mono rd">14:31 · vue par l’explorateur</span></span><button class="btn3">Acquitter</button></div>
-<div class="row"><span class="tag att">ATT.</span><span class="rt"><span class="rm">Balise du sac à 18 %</span><span class="mono rd">13:55 · balise B1</span></span><button class="btn3">Acquitter</button></div>
-<div class="row last"><span class="tag info">INFO</span><span class="rt"><span class="rm">Orage possible 20 h – 22 h</span><span class="mono rd">station Oryx</span></span></div>
-</div>
-</section>
-<section class="w open" data-w="ba">
-<button class="w-head" aria-expanded="true">
-<span class="w-sum"><span class="w-k"><span class="lbl">Balises GPS · position et batterie</span><span class="tag att">ATT.</span></span><span class="w-line">B1 à recharger · B4 loin du sac</span></span>
-<span class="w-right"><span class="mono w-val warn">5/6</span></span>
-<span class="w-tog mono" aria-hidden="true"></span>
-</button>
+<div class="rv qg med" data-group>
+    <div class="qg-in">
+        <header style="position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 16px; border-bottom: 2px solid var(--rule); overflow: hidden">
+            <svg aria-hidden="true" width="420" height="120" viewBox="0 0 420 120" fill="none" style="position: absolute; right: 120px; top: -28px; stroke: var(--contour); stroke-width: 1.2; pointer-events: none">
+                <path d="M210 54c30-4 52 10 50 26s-28 24-56 22-42-12-40-26 18-18 46-22z"></path>
+                <path d="M206 32c46-6 80 14 78 40s-42 38-84 34-66-20-62-42 24-26 68-32z"></path>
+                <path d="M200 8c62-8 108 18 106 54s-56 52-114 48-90-28-84-58 30-36 92-44z"></path>
+                <path d="M194-16c78-10 136 22 134 68s-72 66-144 60-114-36-106-74 38-44 116-54z"></path>
+            </svg>
+            <div style="position: relative; display: flex; flex-direction: column; gap: 4px">
+                <span class="lbl">Mission « Seul dans le Namib » · QG</span>
+                <h1 style="margin: 0; font-size: clamp(32px, 4vw, 46px); font-weight: 700; line-height: 1">Star Command</h1>
+            </div>
+            <div style="position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 24px">
+                <span style="display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600"><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: var(--ink)"></span>Explorateur en ligne</span>
+                <span class="mono" style="font-size: 14px; color: var(--ink2)">liaison directe · <span id="hs">14:42:07</span></span>
+                <span class="mono" style="font-size: 24px; font-weight: 600" id="hc">14:42</span>
+            </div>
+        </header>
 
-<div class="w-body"><div class="split">
-<div><svg role="img" aria-label="Carte du camp : tu es sous l'abri avec 5 balises ; la balise B4, gourde 2, est sous la tente à 34 mètres ; la dune nord est à 4,6 km au nord-ouest" viewBox="0 0 358 300" style="width: 100%; height: auto; display: block; border: 1px solid var(--hair)" fill="none">
-<defs><pattern id="rvHatchC9" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.6" height="5" style="fill: var(--ink2)"></rect></pattern></defs>
-<g style="stroke: var(--contour)" stroke-width="1.2">
-<path d="M270 300c6-40 40-62 88-60"></path>
-<path d="M232 300c10-58 60-90 126-86"></path>
-<path d="M194 300c14-76 80-118 164-112"></path>
-<path d="M0 54c40 8 70-6 96-30s40-24 60-24"></path>
-<path d="M0 86c52 10 94-8 124-40s56-46 84-46"></path>
-</g>
-<circle cx="170" cy="150" r="128" style="stroke: var(--ink2)" stroke-width="1.2" stroke-dasharray="2 4"></circle>
-<path d="M140 170C110 140 70 90 26 36" style="stroke: var(--ink)" stroke-width="2" stroke-dasharray="6 5"></path>
-<path d="M18 26l2 13 11-7z" style="fill: var(--ink)"></path>
-<text x="42" y="20" style="fill: var(--ink); font-size: 14px; font-weight: 700">Dune nord</text>
-<text x="42" y="34" class="mono" style="fill: var(--ink2); font-size: 11px">4,6 km · départ 17:00</text>
-<rect x="226" y="70" width="58" height="38" style="stroke: var(--ink)" stroke-width="2"></rect>
-<path d="M226 70l29 -16 29 16" style="stroke: var(--ink)" stroke-width="2" stroke-linejoin="round"></path>
-<text x="255" y="124" text-anchor="middle" style="fill: var(--ink); font-size: 13px; font-weight: 700">Tente</text>
-<rect x="56" y="214" width="62" height="26" fill="url(#rvHatchC9)" style="stroke: var(--ink)" stroke-width="1.5"></rect>
-<text x="87" y="256" text-anchor="middle" style="fill: var(--ink); font-size: 13px; font-weight: 700">Panneaux</text>
-<rect x="108" y="146" width="66" height="48" style="stroke: var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"></rect>
-<text x="141" y="210" text-anchor="middle" style="fill: var(--ink); font-size: 13px; font-weight: 700">Abri</text>
-<path d="M146 166L248 92" style="stroke: var(--accent-text)" stroke-width="1.5" stroke-dasharray="3 3"></path>
-<text x="206" y="146" class="mono" style="fill: var(--accent-text); font-size: 12px; font-weight: 600">34 m</text>
-<rect x="133" y="163" width="14" height="14" style="fill: var(--ink)"></rect>
-<circle cx="140" cy="170" r="11" style="stroke: var(--accent-text)" stroke-width="2.5"></circle>
-<rect x="114" y="180" width="7" height="7" style="fill: var(--accent); stroke: var(--ink)" stroke-width="1"></rect>
-<rect x="155" y="180" width="7" height="7" style="fill: var(--ink)"></rect>
-<rect x="164" y="172" width="7" height="7" style="fill: var(--ink)"></rect>
-<rect x="155" y="152" width="7" height="7" style="fill: var(--ink)"></rect>
-<rect x="164" y="160" width="7" height="7" style="fill: var(--ink)"></rect>
-<rect x="244" y="85" width="12" height="12" style="fill: var(--accent); stroke: var(--ink)" stroke-width="1.5"></rect>
-<rect x="290" y="82" width="62" height="18" style="fill: var(--ground); stroke: var(--ink)" stroke-width="1.5"></rect>
-<path d="M256 91h34" style="stroke: var(--ink)" stroke-width="1.2"></path>
-<text x="321" y="95" text-anchor="middle" class="mono" style="fill: var(--ink); font-size: 11px; font-weight: 600">B4 · 71 %</text>
-<path d="M330 22v24M330 22l-6 10M330 22l6 10" style="stroke: var(--ink)" stroke-width="1.8" stroke-linecap="round"></path>
-<text x="330" y="62" text-anchor="middle" style="fill: var(--ink); font-size: 13px; font-weight: 700">N</text>
-<path d="M258 282h80M258 276v12M338 276v12" style="stroke: var(--ink)" stroke-width="1.5"></path>
-<text x="298" y="272" text-anchor="middle" class="mono" style="fill: var(--ink2); font-size: 11px">20 m</text>
-</svg></div>
-<div class="tablewrap"><table>
-<thead><tr><th><span class="sr">État</span></th><th>Balise</th><th>Objet</th><th>Batterie</th><th>Autonomie</th><th>Position</th></tr></thead>
-<tbody>
-<tr><td><span class="tag att">ATT.</span></td><td class="mono b">B1</td><td>Sac à dos</td><td class="mono"><span class="warn">[#-----] 18 %</span></td><td class="mono">1 h 50</td><td class="warn">avec l'explorateur</td></tr>
-<tr><td><span class="ok" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span></td><td class="mono b">B2</td><td>Trousse</td><td class="mono"><span>[#####-] 82 %</span></td><td class="mono">9 h</td><td>avec l'explorateur</td></tr>
-<tr><td><span class="ok" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span></td><td class="mono b">B3</td><td>Gourde 1</td><td class="mono"><span>[####--] 70 %</span></td><td class="mono">7 h 40</td><td>avec l'explorateur</td></tr>
-<tr><td><span class="tag att">ATT.</span></td><td class="mono b">B4</td><td>Gourde 2</td><td class="mono"><span class="warn">[####--] 71 %</span></td><td class="mono">7 h 50</td><td class="warn">tente · 34 m</td></tr>
-<tr><td><span class="ok" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span></td><td class="mono b">B5</td><td>Tél. satellite</td><td class="mono"><span>[######] 91 %</span></td><td class="mono">10 h</td><td>avec l'explorateur</td></tr>
-<tr><td><span class="ok" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span></td><td class="mono b">B6</td><td>Lampe</td><td class="mono"><span>[####--] 64 %</span></td><td class="mono">7 h</td><td>avec l'explorateur</td></tr>
-</tbody></table>
-<span class="sub note">Positions à 14:42:07. Sortie de 4 h : il faut 30 % minimum. Une balise à plus de 10 m du sac passe en attention.</span>
-</div>
-</div></div>
-</section>
-<section class="w" data-w="st">
-<button class="w-head" aria-expanded="false">
-<span class="w-sum"><span class="w-k"><span class="lbl">Station Oryx · météo</span><span class="tag att">ATT.</span></span><span class="w-line">Très chaud · orage 20 h</span></span>
-<span class="w-right"><span class="mono w-val warn">44,1°</span></span>
-<span class="w-tog mono" aria-hidden="true"></span>
-</button>
-<div class="w-peek"><div class="cells four">
-<div class="cell"><span class="lbl">Sol</span><span class="mono mid">66,8<small>°</small></span></div>
-<div class="cell"><span class="lbl">Humidité</span><span class="mono mid">7<small> %</small></span></div>
-<div class="cell"><span class="lbl">Vent</span><span class="mono mid">24<small> km/h</small></span></div>
-<div class="cell"><span class="lbl">Pression</span><span class="mono mid">1008</span></div>
-</div></div>
-<div class="w-body"><div class="hero"><div><span class="lbl">Air</span><span class="mono big">44,1<small>°</small></span></div>
-<div class="mono mm"><span>max 45° · 15 h</span><span>min 20° · 03 h</span></div></div>
-<div class="cap"><span class="lbl">Air · 24 h</span><span class="blue">Orage possible 20 h – 22 h</span></div>
-<svg role="img" aria-label="Température de l'air sur 24 heures : 20 degrés vers 3 h, 45 degrés vers 15 h, orage possible entre 20 h et 22 h" style="width: 100%; height: auto; display: block" viewBox="0 0 358 78" fill="none">
-<defs><pattern id="rvHatchM10" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="5" style="fill: var(--blue)"></rect></pattern></defs>
-<rect x="298" y="4" width="30" height="58" fill="url(#rvHatchM10)" opacity="0.4"></rect>
-<line x1="0" y1="20.6" x2="358" y2="20.6" style="stroke: var(--ink2)" stroke-width="1" stroke-dasharray="2 3"></line>
-<text x="0" y="16" class="mono" style="fill: var(--ink2); font-size: 10px">40°</text>
-<line x1="0" y1="62" x2="358" y2="62" style="stroke: var(--rule)" stroke-width="1"></line>
-<polyline points="0,47.6 22.4,52.1 44.8,53.7 67.1,52.1 89.5,47.6 111.9,40.9 134.3,33 156.6,25.1 179,18.4 201.4,13.9 219.3,13.8" style="stroke: var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"></polyline>
-<polyline points="219.3,13.8 223.8,12.3 246.1,13.9 268.5,18.4 290.9,25.1 313.3,33 335.6,40.9 358,47.6" style="stroke: var(--ink)" stroke-width="2" stroke-dasharray="4 4" stroke-linejoin="round"></polyline>
-<line x1="219.3" y1="2" x2="219.3" y2="62" style="stroke: var(--accent-text)" stroke-width="1.5"></line>
-<circle cx="219.3" cy="13.8" r="4.5" style="fill: var(--accent); stroke: var(--ink)" stroke-width="1.5"></circle>
-<text x="0" y="75" class="mono" style="fill: var(--ink2); font-size: 10px">0 h</text>
-<text x="89.5" y="75" text-anchor="middle" class="mono" style="fill: var(--ink2); font-size: 10px">6 h</text>
-<text x="179" y="75" text-anchor="middle" class="mono" style="fill: var(--ink2); font-size: 10px">12 h</text>
-<text x="268.5" y="75" text-anchor="middle" class="mono" style="fill: var(--ink2); font-size: 10px">18 h</text>
-<text x="358" y="75" text-anchor="end" class="mono" style="fill: var(--ink2); font-size: 10px">24 h</text>
-</svg>
-<div class="cells">
-<div class="cell"><span class="lbl">Sol</span><span class="mono mid">66,8<small>°</small></span><span class="wtxt">brûlant</span></div>
-<div class="cell"><span class="lbl">Humidité</span><span class="mono mid">7<small> %</small></span><span class="sub">très sec</span></div>
-<div class="cell"><span class="lbl">Vent</span><span class="mono mid">24<small> km/h</small></span><span class="sub">rafales 38 · NE</span></div>
-<div class="cell"><span class="lbl">Pression</span><span class="mono mid">1008<small> hPa</small></span><span class="sub">−2 en 3 h</span></div>
-</div>
-<span class="mono foot">calculé sur ce téléphone · jumeau 14:42:07</span></div>
-</section>
-<section class="w" data-w="so">
-<button class="w-head" aria-expanded="false">
-<span class="w-sum"><span class="w-k"><span class="lbl">Sortie · 17:00 · Dune nord</span></span><span class="w-line">Pas prêt · 2 à régler</span></span>
-<span class="w-right"><span class="mono w-val">4/6</span></span>
-<span class="w-tog mono" aria-hidden="true"></span>
-</button>
-<div class="w-peek"><div class="verdict small"><span class="vt">2 bloquants</span><span class="mono">départ dans 2 h 18</span></div></div>
-<div class="w-body"><div class="verdict"><span class="vt">Pas prêt</span><span class="mono">[####--] 4/6</span></div>
-<div class="row"><span class="bang" aria-hidden="true">!</span><span class="rt"><span class="rm">Sac à dos</span><span class="mono rd">B1 · 18 % · il faut 30 %</span></span><span class="mono rr warn">BLOQUANT</span></div>
-<div class="row last"><span class="bang" aria-hidden="true">!</span><span class="rt"><span class="rm">Gourde 2</span><span class="mono rd">B4 · 34 m · tente</span></span></div>
-<a class="btn1" href="sortie.html">Voir la sortie de 17:00 <span class="mono" aria-hidden="true">→</span></a></div>
-</section>
-<section class="w" data-w="me">
-<button class="w-head" aria-expanded="false">
-<span class="w-sum"><span class="w-k"><span class="lbl">Messages · direct, sans serveur</span></span><span class="w-line">Dernier : 14:38</span></span>
-<span class="w-right"><span class="mono w-val">3</span></span>
-<span class="w-tog mono" aria-hidden="true"></span>
-</button>
-<div class="w-peek"><p class="peekmsg"><span class="mono sub">14:38</span> <strong>QG</strong> — Trousse vérifiée, sa balise est dans le sac.</p></div>
-<div class="w-body"><div class="msgs">
-<span class="mono sub">14:20</span><span><strong>QG</strong> — Pense à recharger la balise du sac avant 17:00.</span>
-<span class="mono sub">14:22</span><span><strong>Explorateur</strong> — Reçu, je la branche sur le panneau.</span>
-<span class="mono sub">14:38</span><span><strong>QG</strong> — Trousse vérifiée, sa balise est dans le sac.</span>
-</div>
-<div class="send"><label><span class="lbl">Message à l'explorateur</span><input type="text" placeholder="Écrire…"></label><button class="btnS">Envoyer</button></div>
-<span class="mono foot">direct, de navigateur à navigateur</span></div>
-</section>
-</div>
-<footer class="qg-foot"><span><strong>Saisies</strong> : de navigateur à navigateur</span><span><strong>Mesures</strong> : jumeau numérique recalculé ici</span><span><strong>Serveur</strong> : mise en relation et version curl</span></footer>
-</div>
+        <div class="bar">
+            <h2 id="vtitre">Tableau de bord</h2>
+            <div class="bar-r">
+                <button class="sos" id="sos" aria-label="SOS, maintenir 2 secondes"><i class="hf" aria-hidden="true"></i><span>SOS</span><small>appui 2 s</small></button>
+                <button class="bt" id="vd">Tester l’alerte danger</button>
+                <span class="tag att" id="nal" role="status">2 ATT.</span>
+                <div class="seg" role="group" aria-label="Affichage"><button id="vt" aria-pressed="true">Tableau</button><button id="vl" aria-pressed="false">Liste</button></div>
+                <button class="bt" id="vs" aria-pressed="false">Mode sombre</button>
+            </div>
+        </div>
+        <nav class="links" aria-label="Écrans"><a href="cockpit.html">Cockpit</a><a href="sortie.html">Sortie</a><a href="#ta-card" data-goto="tasks">Tâches</a><a href="carte.html">Carte</a></nav>
+        <section class="alerte" aria-label="Alerte principale"><div class="al-top"><span class="al-k">Risque coup de chaleur</span><span class="mono al-t">ATTENTION</span></div><div class="al-title">Élevé</div><p>Reste à l’ombre jusqu’à 17:00 et bois 0,5 L par heure.</p></section>
+        <div class="dash" id="tableau">
+            <section class="card span2" aria-labelledby="al-h"><div class="chead c-coral"><span class="lbl" id="al-h">Alertes · à traiter</span><span class="mono" style="font-size:12px;font-weight:600" data-alcount>2</span></div><div data-alerts></div></section>
+            <section class="card" id="me-card" aria-labelledby="me-h"><div class="chead c-grey"><span class="lbl" id="me-h">Messages · direct, sans serveur</span><span class="tag out" data-mcount>3</span></div><div class="msgs" role="log" aria-live="polite" aria-label="Messages" data-msgs></div><form class="send" data-msgform><label><span class="lbl">Message à l’explorateur</span><input type="text" placeholder="Écrire…" autocomplete="off"></label><button class="btnS" type="submit">Envoyer</button></form><span class="mono foot cardfoot">direct, de navigateur à navigateur</span></section>
+            <section class="card span2" aria-labelledby="so-h"><div class="chead c-blue"><span class="lbl" id="so-h">Sortie · 17:00 · Dune nord</span><span class="mono sub">17:00 → 21:00 · 4 h · 9,2 km A/R · départ dans <span data-dep>2 h 18</span></span></div><div data-sortie></div></section>
+            <section class="card" id="ta-card" aria-labelledby="ta-h"><div class="chead c-sky"><span class="lbl" id="ta-h">Tâches</span><span class="tag out" data-tcount>4 à faire</span></div><div data-tasks></div></section>
+            <section class="card full" id="carte-card" aria-labelledby="ca-h"><div class="chead c-teal"><span class="lbl" id="ca-h">Carte et balises GPS</span><span class="mono sub">6 · 2 à voir</span></div><div class="split"><div class="mapbox" data-mapbox></div><div class="tw" data-slot="table"></div></div></section>
+            <section class="card" aria-labelledby="st-h">
+                <div class="chead c-coral"><span class="lbl" id="st-h">Station Oryx · météo</span><span class="mono" style="font-size:12px;font-weight:600">ATT.</span></div>
+                <div class="tiles">
+                    <div class="tile"><span class="ico a" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0z"/></svg></span><div><span class="lbl">Air</span><span class="mono mid">44,1<small>°</small></span></div></div>
+                    <div class="tile"><span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M7 20a5 5 0 0 1 10 0M12 8V4M5 12 3.5 10.5M19 12l1.5-1.5"/></svg></span><div><span class="lbl">Sol</span><span class="mono mid">66,8<small>°</small></span></div></div>
+                    <div class="tile"><span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg></span><div><span class="lbl">Humidité</span><span class="mono mid">7<small> %</small></span></div></div>
+                    <div class="tile"><span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3"/></svg></span><div><span class="lbl">Vent</span><span class="mono mid">24<small> km/h</small></span></div></div>
+                </div>
+                <span class="wtxt">Très chaud · sol brûlant · air très sec</span>
+                <span class="mono foot cardfoot">calculé sur ce téléphone · jumeau 14:42:07</span>
+            </section>
+
+            <section class="card" aria-labelledby="c1-h">
+                <div class="chead c-teal"><span class="lbl" id="c1-h">Air · 24 h</span><span class="blue">Orage 20 h – 22 h</span></div>
+                <div class="read"><span class="mono v" id="c1-v">44,1°</span><span class="mono sub" id="c1-h2">14:42</span></div>
+                <svg class="ch" id="c1" role="img" tabindex="0" aria-label="Température de l'air sur 24 heures : 20 degrés vers 3 h, 45 degrés vers 15 h, orage possible entre 20 h et 22 h. Flèches gauche et droite pour lire les valeurs." viewBox="0 0 358 130" fill="none"></svg>
+                <span class="mono foot cardfoot">max 45° · 15 h · min 20° · 03 h</span>
+            </section>
+
+            <section class="card" aria-labelledby="c2-h">
+                <div class="chead c-sky"><span class="lbl" id="c2-h">Vent · 24 h</span><span class="tag out">NE</span></div>
+                <div class="read"><span class="mono v" id="c2-v">24<small> km/h</small></span><span class="mono sub" id="c2-h2">14:42</span></div>
+                <svg class="ch" id="c2" role="img" tabindex="0" aria-label="Vitesse du vent sur 24 heures, entre 2 et 26 kilomètres par heure. Flèches gauche et droite pour lire les valeurs." viewBox="0 0 358 130" fill="none"></svg>
+                <span class="mono foot cardfoot">rafales 38 km/h · NE</span>
+            </section>
+
+            <section class="card" aria-labelledby="c3-h">
+                <div class="chead c-grey"><span class="lbl" id="c3-h">Pression · 24 h</span><span class="tag out">−2</span></div>
+                <div class="read"><span class="mono v" id="c3-v">1008<small> hPa</small></span><span class="mono sub" id="c3-h2">14:42</span></div>
+                <svg class="ch" id="c3" role="img" tabindex="0" aria-label="Pression atmosphérique sur 24 heures, entre 1006 et 1010 hectopascals. Flèches gauche et droite pour lire les valeurs." viewBox="0 0 358 130" fill="none"></svg>
+                <span class="mono foot cardfoot">−2 hPa en 3 h</span>
+            </section>
+
+            <section class="card" aria-labelledby="b-h">
+                <div class="chead c-blue"><span class="lbl" id="b-h">Balises · batterie</span><span class="mono blue" style="font-size:13px">5/6</span></div>
+                <svg class="ch" id="bars" role="img" aria-label="Batterie des 6 balises : B1 18 %, B2 82 %, B3 70 %, B4 71 %, B5 91 %, B6 64 %. Seuil de sortie à 30 %." viewBox="0 0 358 150" fill="none"></svg>
+                <span class="mono foot cardfoot">sortie de 4 h : 30 % minimum</span>
+            </section>
+
+        </div>
+        <div class="qg-grid" id="liste" hidden>
+            <section class="w fixed"><div class="w-head static"><span class="w-sum"><span class="lbl">Alertes</span><span class="w-line big2">À traiter</span></span><span class="w-right"><span class="mono w-val" data-alcount>2</span></span></div><div class="w-body show"><div data-alerts></div></div></section>
+            <section class="w open" data-w="me"><button class="w-head" aria-expanded="true"><span class="w-sum"><span class="w-k"><span class="lbl">Messages · direct, sans serveur</span></span><span class="w-line" data-mlast></span></span><span class="w-right"><span class="mono w-val" data-mcount></span></span><span class="w-tog mono" aria-hidden="true"></span></button><div class="w-peek"><p class="peekmsg" data-mpeek></p></div><div class="w-body"><div class="msgs" role="log" aria-live="polite" aria-label="Messages" data-msgs></div><form class="send" data-msgform><label><span class="lbl">Message à l’explorateur</span><input type="text" placeholder="Écrire…" autocomplete="off"></label><button class="btnS" type="submit">Envoyer</button></form><span class="mono foot">direct, de navigateur à navigateur</span></div></section>
+            <section class="w" data-w="so"><button class="w-head" aria-expanded="false"><span class="w-sum"><span class="w-k"><span class="lbl">Sortie · 17:00 · Dune nord</span></span><span class="w-line" data-sline></span></span><span class="w-right"><span class="mono w-val" data-ready></span></span><span class="w-tog mono" aria-hidden="true"></span></button><div class="w-peek"><div class="verdict small" data-speek></div></div><div class="w-body"><span class="mono sub">17:00 → 21:00 · 4 h · 9,2 km A/R</span><div data-sortie></div></div></section>
+            <section class="w" data-w="ta"><button class="w-head" aria-expanded="false"><span class="w-sum"><span class="w-k"><span class="lbl">Tâches</span></span><span class="w-line" data-tnext></span></span><span class="w-right"><span class="mono w-val" data-tleft></span></span><span class="w-tog mono" aria-hidden="true"></span></button><div class="w-body"><div data-tasks></div></div></section>
+            <section class="w" data-w="ba">
+                <button class="w-head" aria-expanded="false">
+                    <span class="w-sum"><span class="w-k"><span class="lbl">Balises GPS · position et batterie</span><span class="tag att">ATT.</span></span><span class="w-line">B1 à recharger · B4 loin du sac</span></span>
+                    <span class="w-right"><span class="mono w-val warn">5/6</span></span>
+                    <span class="w-tog mono" aria-hidden="true"></span>
+                </button>
+
+                <div class="w-body"><div class="split">
+                    <div class="mapbox" data-mapbox><svg role="img" aria-label="Carte du camp : tu es sous l'abri avec 5 balises ; la balise B4, gourde 2, est sous la tente à 34 mètres ; la dune nord est à 4,6 km au nord-ouest" viewBox="0 0 358 300" style="width: 100%; height: auto; display: block; border: 1px solid var(--hair)" fill="none">
+                        <defs><pattern id="rvHatchC9" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.6" height="5" style="fill: var(--ink2)"></rect></pattern></defs>
+                        <g style="stroke: var(--contour)" stroke-width="1.2">
+                            <path d="M270 300c6-40 40-62 88-60"></path>
+                            <path d="M232 300c10-58 60-90 126-86"></path>
+                            <path d="M194 300c14-76 80-118 164-112"></path>
+                            <path d="M0 54c40 8 70-6 96-30s40-24 60-24"></path>
+                            <path d="M0 86c52 10 94-8 124-40s56-46 84-46"></path>
+                        </g>
+                        <circle cx="170" cy="150" r="128" style="stroke: var(--ink2)" stroke-width="1.2" stroke-dasharray="2 4"></circle>
+                        <path d="M140 170C110 140 70 90 26 36" style="stroke: var(--ink)" stroke-width="2" stroke-dasharray="6 5"></path>
+                        <path d="M18 26l2 13 11-7z" style="fill: var(--ink)"></path>
+                        <text x="42" y="20" style="fill: var(--ink); font-size: 14px; font-weight: 700">Dune nord</text>
+                        <text x="42" y="34" class="mono" style="fill: var(--ink2); font-size: 11px">4,6 km · départ 17:00</text>
+                        <rect x="226" y="70" width="58" height="38" style="stroke: var(--ink)" stroke-width="2"></rect>
+                        <path d="M226 70l29 -16 29 16" style="stroke: var(--ink)" stroke-width="2" stroke-linejoin="round"></path>
+                        <text x="255" y="124" text-anchor="middle" style="fill: var(--ink); font-size: 13px; font-weight: 700">Tente</text>
+                        <rect x="56" y="214" width="62" height="26" fill="url(#rvHatchC9)" style="stroke: var(--ink)" stroke-width="1.5"></rect>
+                        <text x="87" y="256" text-anchor="middle" style="fill: var(--ink); font-size: 13px; font-weight: 700">Panneaux</text>
+                        <rect x="108" y="146" width="66" height="48" style="stroke: var(--ink)" stroke-width="1.5" stroke-dasharray="4 3"></rect>
+                        <text x="141" y="210" text-anchor="middle" style="fill: var(--ink); font-size: 13px; font-weight: 700">Abri</text>
+                        <path d="M146 166L248 92" style="stroke: var(--accent-text)" stroke-width="1.5" stroke-dasharray="3 3"></path>
+                        <text x="206" y="146" class="mono" style="fill: var(--accent-text); font-size: 12px; font-weight: 600">34 m</text>
+                        <rect x="133" y="163" width="14" height="14" style="fill: var(--ink)"></rect>
+                        <circle cx="140" cy="170" r="11" style="stroke: var(--accent-text)" stroke-width="2.5"></circle>
+                        <rect x="114" y="180" width="7" height="7" style="fill: var(--accent); stroke: var(--ink)" stroke-width="1"></rect>
+                        <rect x="155" y="180" width="7" height="7" style="fill: var(--ink)"></rect>
+                        <rect x="164" y="172" width="7" height="7" style="fill: var(--ink)"></rect>
+                        <rect x="155" y="152" width="7" height="7" style="fill: var(--ink)"></rect>
+                        <rect x="164" y="160" width="7" height="7" style="fill: var(--ink)"></rect>
+                        <rect x="244" y="85" width="12" height="12" style="fill: var(--accent); stroke: var(--ink)" stroke-width="1.5"></rect>
+                        <rect x="290" y="82" width="62" height="18" style="fill: var(--ground); stroke: var(--ink)" stroke-width="1.5"></rect>
+                        <path d="M256 91h34" style="stroke: var(--ink)" stroke-width="1.2"></path>
+                        <text x="321" y="95" text-anchor="middle" class="mono" style="fill: var(--ink); font-size: 11px; font-weight: 600">B4 · 71 %</text>
+                        <path d="M330 22v24M330 22l-6 10M330 22l6 10" style="stroke: var(--ink)" stroke-width="1.8" stroke-linecap="round"></path>
+                        <text x="330" y="62" text-anchor="middle" style="fill: var(--ink); font-size: 13px; font-weight: 700">N</text>
+                        <path d="M258 282h80M258 276v12M338 276v12" style="stroke: var(--ink)" stroke-width="1.5"></path>
+                        <text x="298" y="272" text-anchor="middle" class="mono" style="fill: var(--ink2); font-size: 11px">20 m</text>
+                    </svg></div>
+                    <div class="tablewrap"><table>
+                        <thead><tr><th><span class="sr">État</span></th><th>Balise</th><th>Objet</th><th>Batterie</th><th>Autonomie</th><th>Position</th></tr></thead>
+                        <tbody>
+                        <tr><td><span class="tag att">ATT.</span></td><td class="mono b">B1</td><td>Sac à dos</td><td class="mono"><span class="warn">[#-----] 18 %</span></td><td class="mono">1 h 50</td><td class="warn">avec l'explorateur</td></tr>
+                        <tr><td><span class="ok" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span></td><td class="mono b">B2</td><td>Trousse</td><td class="mono"><span>[#####-] 82 %</span></td><td class="mono">9 h</td><td>avec l'explorateur</td></tr>
+                        <tr><td><span class="ok" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span></td><td class="mono b">B3</td><td>Gourde 1</td><td class="mono"><span>[####--] 70 %</span></td><td class="mono">7 h 40</td><td>avec l'explorateur</td></tr>
+                        <tr><td><span class="tag att">ATT.</span></td><td class="mono b">B4</td><td>Gourde 2</td><td class="mono"><span class="warn">[####--] 71 %</span></td><td class="mono">7 h 50</td><td class="warn">tente · 34 m</td></tr>
+                        <tr><td><span class="ok" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span></td><td class="mono b">B5</td><td>Tél. satellite</td><td class="mono"><span>[######] 91 %</span></td><td class="mono">10 h</td><td>avec l'explorateur</td></tr>
+                        <tr><td><span class="ok" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg></span></td><td class="mono b">B6</td><td>Lampe</td><td class="mono"><span>[####--] 64 %</span></td><td class="mono">7 h</td><td>avec l'explorateur</td></tr>
+                        </tbody></table>
+                        <span class="sub note">Positions à 14:42:07. Sortie de 4 h : il faut 30 % minimum. Une balise à plus de 10 m du sac passe en attention.</span>
+                        <div class="cap"><span class="lbl">Batterie des balises</span><span class="sub">30 % minimum</span></div><svg id="bars2" role="img" aria-label="Batterie des 6 balises : B1 18 %, B2 82 %, B3 70 %, B4 71 %, B5 91 %, B6 64 %. Seuil de sortie à 30 %." viewBox="0 0 358 150" style="width:100%;height:auto;display:block" fill="none"></svg>
+                    </div>
+                </div></div>
+            </section>
+            <section class="w" data-w="st">
+                <button class="w-head" aria-expanded="false">
+                    <span class="w-sum"><span class="w-k"><span class="lbl">Station Oryx · météo</span><span class="tag att">ATT.</span></span><span class="w-line">Très chaud · orage 20 h</span></span>
+                    <span class="w-right"><span class="mono w-val warn">44,1°</span></span>
+                    <span class="w-tog mono" aria-hidden="true"></span>
+                </button>
+                <div class="w-peek"><div class="cells four">
+                    <div class="cell"><span class="lbl">Sol</span><span class="mono mid">66,8<small>°</small></span></div>
+                    <div class="cell"><span class="lbl">Humidité</span><span class="mono mid">7<small> %</small></span></div>
+                    <div class="cell"><span class="lbl">Vent</span><span class="mono mid">24<small> km/h</small></span></div>
+                    <div class="cell"><span class="lbl">Pression</span><span class="mono mid">1008</span></div>
+                </div></div>
+                <div class="w-body"><div class="hero"><div><span class="lbl">Air</span><span class="mono big">44,1<small>°</small></span></div>
+                    <div class="mono mm"><span>max 45° · 15 h</span><span>min 20° · 03 h</span></div></div>
+                    <div class="cap"><span class="lbl">Air · 24 h</span><span class="blue">Orage possible 20 h – 22 h</span></div>
+                    <svg role="img" aria-label="Température de l'air sur 24 heures : 20 degrés vers 3 h, 45 degrés vers 15 h, orage possible entre 20 h et 22 h" style="width: 100%; height: auto; display: block" viewBox="0 0 358 78" fill="none">
+                        <defs><pattern id="rvHatchM10" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2" height="5" style="fill: var(--blue)"></rect></pattern></defs>
+                        <rect x="298" y="4" width="30" height="58" fill="url(#rvHatchM10)" opacity="0.4"></rect>
+                        <line x1="0" y1="20.6" x2="358" y2="20.6" style="stroke: var(--ink2)" stroke-width="1" stroke-dasharray="2 3"></line>
+                        <text x="0" y="16" class="mono" style="fill: var(--ink2); font-size: 10px">40°</text>
+                        <line x1="0" y1="62" x2="358" y2="62" style="stroke: var(--rule)" stroke-width="1"></line>
+                        <polyline points="0,47.6 22.4,52.1 44.8,53.7 67.1,52.1 89.5,47.6 111.9,40.9 134.3,33 156.6,25.1 179,18.4 201.4,13.9 219.3,13.8" style="stroke: var(--ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"></polyline>
+                        <polyline points="219.3,13.8 223.8,12.3 246.1,13.9 268.5,18.4 290.9,25.1 313.3,33 335.6,40.9 358,47.6" style="stroke: var(--ink)" stroke-width="2" stroke-dasharray="4 4" stroke-linejoin="round"></polyline>
+                        <line x1="219.3" y1="2" x2="219.3" y2="62" style="stroke: var(--accent-text)" stroke-width="1.5"></line>
+                        <circle cx="219.3" cy="13.8" r="4.5" style="fill: var(--accent); stroke: var(--ink)" stroke-width="1.5"></circle>
+                        <text x="0" y="75" class="mono" style="fill: var(--ink2); font-size: 10px">0 h</text>
+                        <text x="89.5" y="75" text-anchor="middle" class="mono" style="fill: var(--ink2); font-size: 10px">6 h</text>
+                        <text x="179" y="75" text-anchor="middle" class="mono" style="fill: var(--ink2); font-size: 10px">12 h</text>
+                        <text x="268.5" y="75" text-anchor="middle" class="mono" style="fill: var(--ink2); font-size: 10px">18 h</text>
+                        <text x="358" y="75" text-anchor="end" class="mono" style="fill: var(--ink2); font-size: 10px">24 h</text>
+                    </svg>
+                    <div class="cells">
+                        <div class="cell"><span class="lbl">Sol</span><span class="mono mid">66,8<small>°</small></span><span class="wtxt">brûlant</span></div>
+                        <div class="cell"><span class="lbl">Humidité</span><span class="mono mid">7<small> %</small></span><span class="sub">très sec</span></div>
+                        <div class="cell"><span class="lbl">Vent</span><span class="mono mid">24<small> km/h</small></span><span class="sub">rafales 38 · NE</span></div>
+                        <div class="cell"><span class="lbl">Pression</span><span class="mono mid">1008<small> hPa</small></span><span class="sub">−2 en 3 h</span></div>
+                    </div>
+                    <div class="cap"><span class="lbl">Vent · 24 h</span><span class="blue">rafales 38 · NE</span></div><div class="read"><span class="mono v" id="d2-v">24<small> km/h</small></span><span class="mono sub" id="d2-h2">14:42</span></div><svg class="ch" id="d2" role="img" tabindex="0" aria-label="Vitesse du vent sur 24 heures, entre 2 et 26 kilomètres par heure. Flèches gauche et droite pour lire les valeurs." viewBox="0 0 358 130" fill="none"></svg><div class="cap"><span class="lbl">Pression · 24 h</span><span class="blue">−2 hPa en 3 h</span></div><div class="read"><span class="mono v" id="d3-v">1008<small> hPa</small></span><span class="mono sub" id="d3-h2">14:42</span></div><svg class="ch" id="d3" role="img" tabindex="0" aria-label="Pression sur 24 heures, entre 1006 et 1010 hectopascals. Flèches gauche et droite pour lire les valeurs." viewBox="0 0 358 130" fill="none"></svg><span class="mono foot">calculé sur ce téléphone · jumeau 14:42:07</span></div>
+            </section>
+        </div>
+        <footer class="qg-foot"><span><strong>Saisies</strong> : de navigateur à navigateur</span><span><strong>Mesures</strong> : jumeau numérique recalculé ici</span><span><strong>Serveur</strong> : mise en relation et version curl</span></footer>
+    </div>
 </div>
 <script>
-document.querySelectorAll('[data-group]').forEach(function(g){
-  g.addEventListener('click',function(e){
-    var h=e.target.closest('.w-head'); if(!h||h.classList.contains('static'))return;
-    var w=h.parentElement, was=w.classList.contains('open');
-    g.querySelectorAll('.w.open').forEach(function(o){o.classList.remove('open');o.querySelector('.w-head').setAttribute('aria-expanded','false');});
-    if(!was){w.classList.add('open');h.setAttribute('aria-expanded','true');}
-  });
-});
-var q=new URLSearchParams(location.search);
-if(q.has('sombre'))document.documentElement.classList.add('sombre');
-var d=document.getElementById('danger');if(d&&q.has('danger'))d.hidden=false;
-if(q.get('ouvert')){var h=document.querySelector('.solo [data-w="'+q.get('ouvert')+'"] .w-head');if(h)h.click();}
+    document.querySelectorAll('[data-group]').forEach(function(g){
+        g.addEventListener('click',function(e){
+            var h=e.target.closest('.w-head'); if(!h||h.classList.contains('static'))return;
+            var w=h.parentElement, was=w.classList.contains('open');
+            g.querySelectorAll('.w.open').forEach(function(o){o.classList.remove('open');o.querySelector('.w-head').setAttribute('aria-expanded','false');});
+            if(!was){w.classList.add('open');h.setAttribute('aria-expanded','true');}
+        });
+    });
+    var q=new URLSearchParams(location.search);
+    if(q.has('sombre'))document.documentElement.classList.add('sombre');
+    var d=document.getElementById('danger');if(d&&q.has('danger'))d.hidden=false;
+    if(q.get('ouvert')){var h=document.querySelector('.solo [data-w="'+q.get('ouvert')+'"] .w-head');if(h&&!h.parentElement.classList.contains('open'))h.click();}
+</script>
+
+<div id="danger" role="alertdialog" aria-modal="true" aria-labelledby="dg-t" hidden><div class="dg-in"><div class="dg-top"><span class="mono dg-tag">DANGER</span><span class="mono" id="dg-h">14:42</span></div><h2 id="dg-t">Vent de sable</h2><p id="dg-p">Rafales à 70 km/h dans 20 min. Range le matériel et abrite-toi dans la tente.</p><div class="mono dg-l"><span id="dg-a">Envoyée au QG à 14:42:07</span><span id="dg-b">Station météo · pression −4 hPa en 1 h</span></div><button class="dg-btn" id="dg-ack"><i class="hf" aria-hidden="true"></i><span>Maintenir pour acquitter</span></button><span class="dg-f">Appui long 2 s · le QG voit l’acquittement</span></div></div>
+<script>
+    (function(){
+        var NS='http://www.w3.org/2000/svg',NOW=14.7,PI=Math.PI;
+        function E(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+        function hh(h){var m=Math.round(h*60);return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+        function chart(id,f,o){
+            var svg=document.getElementById(id); if(!svg)return;
+            var W=358,H=130,L=36,R=6,T=8,B=22;
+            function X(h){return L+(W-L-R)*h/24;}
+            function Y(v){return T+(H-T-B)*(1-(v-o.min)/(o.max-o.min));}
+            var d=E('defs',{},svg),pt=E('pattern',{id:id+'h',width:5,height:5,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'},d);
+            E('rect',{width:2,height:5,style:'fill:var(--blue)'},pt);
+            if(o.storm)E('rect',{x:X(20),y:T,width:X(22)-X(20),height:H-T-B,fill:'url(#'+id+'h)',opacity:.4},svg);
+            o.ticks.forEach(function(v){
+                E('line',{x1:L,x2:W-R,y1:Y(v),y2:Y(v),style:'stroke:var(--hair)','stroke-width':1,'stroke-dasharray':'2 3'},svg);
+                var t=E('text',{x:L-5,y:Y(v)+3.5,'text-anchor':'end',class:'mono',style:'fill:var(--ink2);font-size:10px'},svg);t.textContent=v;
+            });
+            E('line',{x1:L,x2:W-R,y1:H-B,y2:H-B,style:'stroke:var(--rule)','stroke-width':1},svg);
+            [0,6,12,18,24].forEach(function(h){var t=E('text',{x:X(h),y:H-6,'text-anchor':h===0?'start':h===24?'end':'middle',class:'mono',style:'fill:var(--ink2);font-size:10px'},svg);t.textContent=h+' h';});
+            var a=[],b=[],h;
+            for(h=0;h<=24;h+=.5){a.push([h,f(h)]);}
+            var past=a.filter(function(p){return p[0]<=NOW;}),fut=[[NOW,f(NOW)]].concat(a.filter(function(p){return p[0]>NOW;}));
+            function P(arr){return arr.map(function(p){return X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1);}).join(' ');}
+            E('polygon',{points:X(0)+','+(H-B)+' '+P(a)+' '+X(24)+','+(H-B),style:'fill:var(--fc,var(--contour))'},svg);
+            E('polyline',{points:P(past),style:'stroke:var(--lc,var(--ink))','stroke-width':2.6,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
+            E('polyline',{points:P(fut),style:'stroke:var(--lc,var(--ink))','stroke-width':2.2,'stroke-dasharray':'4 4','stroke-linejoin':'round'},svg);
+            var cur=E('line',{y1:T-4,y2:H-B,style:'stroke:var(--lc,var(--accent-text))','stroke-width':1.5},svg);
+            var dot=E('circle',{r:4.5,style:'fill:var(--card,#fff);stroke:var(--lc,var(--ink))','stroke-width':2.5},svg);
+            var V=document.getElementById(id+'-v'),HH=document.getElementById(id+'-h2'),cx=NOW;
+            function show(h,real){
+                cx=Math.max(0,Math.min(24,h));var v=(real&&o.now!=null)?o.now:f(cx);
+                cur.setAttribute('x1',X(cx));cur.setAttribute('x2',X(cx));dot.setAttribute('cx',X(cx));dot.setAttribute('cy',Y(v));
+                V.innerHTML=o.fmt(v);HH.textContent=hh(cx)+(real?'':' · profil');
+            }
+            svg.addEventListener('pointermove',function(e){var r=svg.getBoundingClientRect();show(((e.clientX-r.left)/r.width*W-L)/(W-L-R)*24);});
+            svg.addEventListener('pointerleave',function(){show(NOW,true);});
+            svg.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'){show(cx-.5);e.preventDefault();}else if(e.key==='ArrowRight'){show(cx+.5);e.preventDefault();}else if(e.key==='Escape'){show(NOW,true);}});
+            svg.addEventListener('blur',function(){show(NOW,true);});
+            show(NOW,true);
+        }
+        function fr(v,n){return v.toFixed(n).replace('.',',');}
+        chart('c1',function(h){return 32.5+12.5*Math.cos((h-15)/12*PI);},{min:15,max:50,ticks:[20,30,40],storm:true,now:44.1,fmt:function(v){return fr(v,1)+'°';}});
+        chart('c2',function(h){return 14+9*Math.sin((h-8)/24*2*PI)+3*Math.sin(h*1.7);},{min:0,max:30,ticks:[10,20,30],now:24,fmt:function(v){return Math.round(v)+'<small> km/h</small>';}});
+        chart('d2',function(h){return 14+9*Math.sin((h-8)/24*2*PI)+3*Math.sin(h*1.7);},{min:0,max:30,ticks:[10,20,30],now:24,fmt:function(v){return Math.round(v)+'<small> km/h</small>';}});
+        chart('c3',function(h){return 1009+1.2*Math.cos((h-4)/12*PI);},{min:1005,max:1011,ticks:[1006,1008,1010],now:1008,fmt:function(v){return Math.round(v)+'<small> hPa</small>';}});
+        chart('d3',function(h){return 1009+1.2*Math.cos((h-4)/12*PI);},{min:1005,max:1011,ticks:[1006,1008,1010],now:1008,fmt:function(v){return Math.round(v)+'<small> hPa</small>';}});
+
+// Barres de batterie
+        function bars(id){var bs=document.getElementById(id);
+            if(bs){
+                var D=[['B1',18],['B2',82],['B3',70],['B4',71],['B5',91],['B6',64]],W=358,T=18,Bt=28,H=150,x0=8,bw=40,gap=(W-16-bw*6)/5;
+                function Yb(v){return T+(H-T-Bt)*(1-v/100);}
+                E('line',{x1:0,x2:W,y1:Yb(30),y2:Yb(30),style:'stroke:var(--accent-text)','stroke-width':1.5,'stroke-dasharray':'4 3'},bs);
+                var tl=E('text',{x:2,y:Yb(30)-4,'text-anchor':'start',class:'mono',style:'fill:var(--accent-text);font-size:10px;font-weight:600'},bs);tl.textContent='30 % mini';
+                E('line',{x1:0,x2:W,y1:H-Bt,y2:H-Bt,style:'stroke:var(--rule)','stroke-width':1},bs);
+                D.forEach(function(d,i){
+                    var x=x0+i*(bw+gap),w=d[1]<30||d[0]==='B4';
+                    E('rect',{x:x,y:Yb(d[1]),width:bw,height:H-Bt-Yb(d[1]),rx:6,style:'fill:'+(w?'var(--barw,var(--accent))':'var(--bar,var(--ink))')},bs);
+                    var v=E('text',{x:x+bw/2,y:Yb(d[1])-5,'text-anchor':'middle',class:'mono',style:'fill:var(--ink);font-size:11px;font-weight:600'},bs);v.textContent=d[1]+' %';
+                    var l=E('text',{x:x+bw/2,y:H-10,'text-anchor':'middle',class:'mono',style:'fill:var(--ink2);font-size:11px'},bs);l.textContent=d[0];
+                });
+            }
+
+        }
+        bars('bars');bars('bars2');
+
+// ===== État partagé (les deux vues lisent les mêmes données) =====
+        var CK='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+        var S={alerts:[{k:'att',t:'Chaleur élevée au camp',s:'14:31 · vue par l’explorateur'},{k:'att',t:'Balise du sac à 18 %',s:'13:55 · balise B1'},{k:'info',t:'Orage possible 20 h – 22 h',s:'station Oryx'}],
+            msgs:[['14:20','QG','Pense à recharger la balise du sac avant 17:00.'],['14:22','Explorateur','Reçu, je la branche sur le panneau.'],['14:38','QG','Trousse vérifiée, sa balise est dans le sac.']],
+            items:[{id:'B1',n:'Sac à dos',d:'B1 · 18 % · il faut 30 %',f:'B1 · recharge confirmée',ok:0},{id:'B4',n:'Gourde 2',d:'B4 · 34 m · tente',f:'B4 · rapprochée du sac',ok:0,m:1},{id:'B5',n:'Téléphone satellite',d:'B5 · balise à 91 % · à 2 m',ok:1},{id:'B2',n:'Trousse',d:'B2 · vérifiée par le QG à 14:38',ok:1},{id:'B3',n:'Gourde 1',d:'B3 · 70 %',ok:1},{id:'B6',n:'Lampe',d:'B6 · 64 %',ok:1}],
+            tasks:[{id:'B1',t:'Recharger la balise du sac',s:'B1 · avant 17:00',done:0},{id:'B4',t:'Rapprocher la gourde 2 du sac',s:'B4 · tente à 34 m',done:0},{t:'Rester à l’ombre',s:'jusqu’à 17:00',done:0},{t:'Boire 0,5 L par heure',s:'consigne coup de chaleur',done:0},{t:'Se préparer à l’orage',s:'20 h – 22 h · ranger le matériel',done:0},{t:'Vérifier la trousse',s:'fait par le QG à 14:38',done:1}],
+            launched:''};
+        var tick=0,T0=52927,RK={dg:0,att:1,info:2},TG={att:'ATT.',info:'INFO',dg:'DANGER'};
+        function each(sel,f){Array.prototype.forEach.call(document.querySelectorAll(sel),f);}
+        function z(n){return n<10?'0'+n:''+n;}
+        function hms(){var x=T0+tick;return z(Math.floor(x/3600))+':'+z(Math.floor(x/60)%60)+':'+z(x%60);}
+        function hm(){return hms().slice(0,5);}
+        function rest(){var m=Math.ceil((61200-T0-tick)/60);return m<=0?'0 h 00':Math.floor(m/60)+' h '+z(m%60);}
+        function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+        function addA(a){S.alerts.push(a);S.alerts.sort(function(x,y){return RK[x.k]-RK[y.k];});}
+
+        function rA(){
+            var h=S.alerts.length?S.alerts.map(function(a,i){return '<div class="prow"><span class="tag '+a.k+'">'+TG[a.k]+'</span><span class="rt"><span class="rm">'+esc(a.t)+'</span><span class="mono rd">'+esc(a.s)+'</span></span>'+(a.k==='info'?'':'<button class="btn3" data-ack="'+i+'" aria-label="Acquitter : '+esc(a.t)+'">Acquitter</button>')+'</div>';}).join(''):'<p class="empty">Plus d’alerte à traiter.</p>';
+            each('[data-alerts]',function(e){e.innerHTML=h;});
+            var c=S.alerts.filter(function(a){return a.k!=='info';}).length,b=document.getElementById('nal');
+            each('[data-alcount]',function(e){e.textContent=c;});
+            b.textContent=c+' ATT.';b.className='tag '+(c?'att':'out');
+        }
+        function rM(){
+            var h=S.msgs.map(function(m){return '<span class="mono sub">'+m[0]+'</span><span><strong>'+m[1]+'</strong> — '+esc(m[2])+'</span>';}).join(''),l=S.msgs[S.msgs.length-1];
+            each('[data-msgs]',function(e){e.innerHTML=h;e.scrollTop=e.scrollHeight;});
+            each('[data-mcount]',function(e){e.textContent=S.msgs.length;});
+            each('[data-mlast]',function(e){e.textContent='Dernier : '+l[0];});
+            each('[data-mpeek]',function(e){e.innerHTML='<span class="mono sub">'+l[0]+'</span> <strong>'+l[1]+'</strong> — '+esc(l[2]);});
+        }
+        function rS(){
+            var it=S.items,bl=it.filter(function(i){return !i.ok;}),rd=it.length-bl.length,ok=!bl.length,L=S.launched;
+            function row(i){var x='<span class="rt"><span class="rm">'+i.n+'</span><span class="mono rd">'+(i.ok&&i.f?i.f:i.d)+'</span></span>';
+                if(i.ok)return '<div class="prow"><span class="ok" aria-hidden="true">'+CK+'</span>'+x+'</div>';
+                return '<div class="prow"><span class="bang" aria-hidden="true">!</span>'+x+'<span class="acts">'+(i.m?'<button class="btn3" data-map>Voir sur la carte</button>':'<span class="mono rr warn">BLOQUANT</span>')+'<button class="btn3" data-fix="'+i.id+'">Marquer réglé</button></span></div>';}
+            var h='<div class="vrow"><span class="lbl">Verdict automatique</span><span class="mono tag out">BALISES · '+hm()+'</span></div>'
+                +'<div class="verdict'+(ok?' rdy':'')+'"><span class="vt">'+(ok?'Prêt':'Pas prêt')+'</span><span class="mono">['+new Array(rd+1).join('#')+new Array(bl.length+1).join('-')+'] '+rd+'/'+it.length+' prêts</span></div>'
+                +(bl.length?'<div class="secH"><span class="lbl">À régler</span><span class="mono sub">'+bl.length+'</span></div>'+bl.map(row).join(''):'')
+                +'<div class="secH"><span class="lbl">Prêts</span><span class="mono sub">'+rd+'</span></div>'+it.filter(function(i){return i.ok;}).map(row).join('')
+                +'<div class="shared"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="12" r="3"/><path d="M8 12h8" stroke-dasharray="2 2"/></svg><span>Partagée en direct avec l’explorateur · trousse vérifiée par le QG à 14:38</span></div>'
+                +(L?'<button class="btn1" disabled>Sortie lancée · '+L+'</button>':ok?'<button class="btn1" data-launch>Lancer la sortie · 17:00 <span class="mono" aria-hidden="true">→</span></button>':'<button class="btn1" disabled>Lancer la sortie · '+bl.length+' à régler</button>');
+            each('[data-sortie]',function(e){e.innerHTML=h;});
+            each('[data-ready]',function(e){e.textContent=rd+'/'+it.length;});
+            each('[data-sline]',function(e){e.textContent=ok?'Prêt · départ 17:00':'Pas prêt · '+bl.length+' à régler';});
+            each('[data-speek]',function(e){e.className='verdict small'+(ok?' rdy':'');e.innerHTML='<span class="vt">'+(ok?'Prêt':bl.length+' bloquant'+(bl.length>1?'s':''))+'</span><span class="mono">départ dans <span data-dep>'+rest()+'</span></span>';});
+        }
+        function rT(){
+            var h=S.tasks.map(function(k,i){return '<div class="prow"><button class="chk" role="checkbox" aria-checked="'+(k.done?'true':'false')+'" aria-label="'+k.t+'" data-task="'+i+'"><span class="bx">'+(k.done?CK:'')+'</span></button><span class="rt"><span class="rm'+(k.done?' done':'')+'">'+k.t+'</span><span class="mono rd">'+k.s+'</span></span></div>';}).join('');
+            var left=S.tasks.filter(function(k){return !k.done;}),n=left.length;
+            each('[data-tasks]',function(e){e.innerHTML=h;});
+            each('[data-tcount]',function(e){e.textContent=n+' à faire';});
+            each('[data-tleft]',function(e){e.textContent=n;});
+            each('[data-tnext]',function(e){e.textContent=n?'Prochaine : '+left[0].t:'Tout est fait';});
+        }
+        function fix(id,v){S.items.forEach(function(i){if(i.id===id)i.ok=v?1:0;});S.tasks.forEach(function(k){if(k.id===id)k.done=v?1:0;});rS();rT();}
+
+// ===== Cartes : échelle camp / sortie =====
+        var KM='<svg class="m-s" role="img" aria-label="Carte de la sortie : le camp au centre, la dune nord à 4,6 km au nord-ouest, départ 17:00, retour 21:00, 9,2 km aller-retour" viewBox="0 0 358 300" style="width:100%;height:auto;display:block;border:1px solid var(--hair)" fill="none" hidden><g style="stroke:var(--contour)" stroke-width="1.2"><path d="M0 250c60-20 120 10 200 0s120-40 158-20"/><path d="M0 110c50 12 90-10 130-30s80-26 120-30"/><path d="M230 300c10-40 60-60 128-56"/></g><circle cx="170" cy="215" r="40" style="stroke:var(--ink2)" stroke-width="1.2" stroke-dasharray="2 4"/><circle cx="170" cy="215" r="120" style="stroke:var(--ink2)" stroke-width="1.2" stroke-dasharray="2 4"/><text x="214" y="212" class="mono" style="fill:var(--ink2);font-size:10px">1 km</text><text x="270" y="170" class="mono" style="fill:var(--ink2);font-size:10px">3 km</text><path d="M170 215C140 170 90 120 46 84" style="stroke:var(--ink)" stroke-width="2" stroke-dasharray="6 5"/><path d="M36 74l3 13 10-8z" style="fill:var(--ink)"/><text x="54" y="66" style="fill:var(--ink);font-size:14px;font-weight:700">Dune nord</text><text x="54" y="80" class="mono" style="fill:var(--ink2);font-size:11px">4,6 km · 17:00 → 21:00</text><rect x="163" y="208" width="14" height="14" style="fill:var(--ink)"/><circle cx="170" cy="215" r="11" style="stroke:var(--accent-text)" stroke-width="2.5"/><text x="190" y="240" style="fill:var(--ink);font-size:13px;font-weight:700">Camp · 6 balises</text><path d="M330 22v24M330 22l-6 10M330 22l6 10" style="stroke:var(--ink)" stroke-width="1.8" stroke-linecap="round"/><text x="330" y="62" text-anchor="middle" style="fill:var(--ink);font-size:13px;font-weight:700">N</text><path d="M258 282h40M258 276v12M298 276v12" style="stroke:var(--ink)" stroke-width="1.5"/><text x="278" y="272" text-anchor="middle" class="mono" style="fill:var(--ink2);font-size:11px">1 km</text></svg>';
+        function scale(sc){each('[data-mapbox]',function(m){Array.prototype.forEach.call(m.querySelectorAll('[data-sc]'),function(b){b.setAttribute('aria-pressed',b.dataset.sc===sc?'true':'false');});m.querySelector('.m-c').toggleAttribute('hidden',sc!=='c');m.querySelector('.m-s').toggleAttribute('hidden',sc!=='s');});}
+        var CAMP=document.querySelector('#liste [data-mapbox] svg').outerHTML.replace('<svg ','<svg class="m-c" '),TW=document.querySelector('#liste .tablewrap'),n0=0;
+        each('[data-slot=table]',function(e){e.appendChild(TW.cloneNode(true));});
+        each('[data-mapbox]',function(m){n0++;m.innerHTML='<div class="seg" role="group" aria-label="Échelle de la carte"><button type="button" aria-pressed="true" data-sc="c">Camp · 100 m</button><button type="button" aria-pressed="false" data-sc="s">Sortie · 5 km</button></div><span class="mono sub">'+hm()+' · 24°43′S 15°17′E · explorateur : abri</span>'+CAMP.replace(/rvHatchC9/g,'rvHatchC9_'+n0)+KM;});
+        scale('c');
+
+// ===== Appui long 2 s (SOS, acquittement danger) =====
+        function hold(btn,done){
+            var tm=null,f=btn.querySelector('.hf');
+            function stop(){if(tm){clearTimeout(tm);tm=null;}f.style.transition='width .2s';f.style.width='0';}
+            function go(){if(tm)return;f.style.transition='width 2s linear';f.style.width='100%';tm=setTimeout(function(){tm=null;stop();done();},2000);}
+            btn.addEventListener('pointerdown',go);
+            ['pointerup','pointerleave','pointercancel','blur'].forEach(function(v){btn.addEventListener(v,stop);});
+            btn.addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();go();}});
+            btn.addEventListener('keyup',function(e){if(e.key===' '||e.key==='Enter')stop();});
+            btn.addEventListener('contextmenu',function(e){e.preventDefault();});
+        }
+        var DG=document.getElementById('danger'),dgFrom=null,dgKey='';
+        function showDanger(k,from){
+            var v=k==='sos';dgKey=v?'SOS envoyé':'Vent de sable';
+            document.getElementById('dg-t').textContent=dgKey;
+            document.getElementById('dg-p').textContent=v?'Ton signal d’urgence est diffusé à l’explorateur et au QG. Reste en ligne.':'Rafales à 70 km/h dans 20 min. Range le matériel et abrite-toi dans la tente.';
+            document.getElementById('dg-h').textContent=hm();
+            document.getElementById('dg-a').textContent=(v?'Diffusé à ':'Envoyée au QG à ')+hms();
+            document.getElementById('dg-b').textContent=v?'Position : 24°43′S 15°17′E · abri':'Station météo · pression −4 hPa en 1 h';
+            if(!S.alerts.some(function(a){return a.t===dgKey;}))addA({k:'dg',t:dgKey,s:hm()+(v?' · SOS':' · station Oryx')});
+            rA();dgFrom=from||document.activeElement;DG.hidden=false;document.body.style.overflow='hidden';document.getElementById('dg-ack').focus();
+        }
+        hold(document.getElementById('dg-ack'),function(){
+            DG.hidden=true;document.body.style.overflow='';
+            S.alerts=S.alerts.filter(function(a){return a.t!==dgKey;});addA({k:'info',t:dgKey+' acquitté',s:hm()+' · vu par le QG'});rA();
+            if(dgFrom&&dgFrom.focus)dgFrom.focus();
+        });
+        DG.addEventListener('keydown',function(e){if(e.key==='Tab'){e.preventDefault();document.getElementById('dg-ack').focus();}});
+        hold(document.getElementById('sos'),function(){showDanger('sos');});
+        document.getElementById('vd').addEventListener('click',function(e){showDanger('vent',e.currentTarget);});
+
+// ===== Actions =====
+        function go(k){
+            if(!document.getElementById('tableau').hidden){document.getElementById(k==='map'?'carte-card':'ta-card').scrollIntoView({behavior:'smooth'});}
+            else{var w=document.querySelector('[data-w="'+(k==='map'?'ba':'ta')+'"]');if(!w.classList.contains('open'))w.querySelector('.w-head').click();w.scrollIntoView({behavior:'smooth'});}
+            if(k==='map')scale('c');
+        }
+        document.addEventListener('click',function(e){
+            var b;
+            if((b=e.target.closest('[data-ack]'))){S.alerts.splice(+b.dataset.ack,1);rA();return;}
+            if((b=e.target.closest('[data-task]'))){var k=S.tasks[+b.dataset.task];k.done=k.done?0:1;if(k.id)fix(k.id,k.done);else rT();return;}
+            if((b=e.target.closest('[data-fix]'))){fix(b.dataset.fix,true);return;}
+            if(e.target.closest('[data-map]')){go('map');return;}
+            if(e.target.closest('[data-launch]')){S.launched=hm();addA({k:'info',t:'Sortie lancée · Dune nord',s:hm()+' · retour prévu 21:00'});rA();rS();return;}
+            if((b=e.target.closest('[data-sc]'))){scale(b.dataset.sc);return;}
+            if((b=e.target.closest('[data-goto]'))){e.preventDefault();go(b.dataset.goto);}
+        });
+        document.addEventListener('submit',function(e){
+            var f=e.target.closest('[data-msgform]');if(!f)return;e.preventDefault();
+            var v=f.querySelector('input').value.trim();if(!v)return;
+            S.msgs.push([hm(),'QG',v]);each('[data-msgform] input',function(x){x.value='';});rM();
+        });
+        setInterval(function(){tick++;document.getElementById('hs').textContent=hms();document.getElementById('hc').textContent=hm();each('[data-dep]',function(e){e.textContent=rest();});},1000);
+        rA();rM();rS();rT();
+
+// Affichage tableau / liste, mode sombre
+        var t=document.getElementById('tableau'),l=document.getElementById('liste'),vt=document.getElementById('vt'),vl=document.getElementById('vl'),ti=document.getElementById('vtitre');
+        function vue(m){t.hidden=m!=='t';l.hidden=m!=='l';vt.setAttribute('aria-pressed',m==='t');vl.setAttribute('aria-pressed',m==='l');ti.textContent=m==='t'?'Tableau de bord':'Widgets';}
+        vt.addEventListener('click',function(){vue('t');});vl.addEventListener('click',function(){vue('l');});
+        var vs=document.getElementById('vs');
+        function nuit(on){document.documentElement.classList.toggle('sombre',on);vs.setAttribute('aria-pressed',on);vs.textContent=on?'Mode clair':'Mode sombre';}
+        vs.addEventListener('click',function(){nuit(!document.documentElement.classList.contains('sombre'));});
+        var q=new URLSearchParams(location.search);
+        nuit(q.has('sombre'));
+        if(q.get('ouvert')||q.get('vue')==='liste')vue('l');
+        if(q.has('danger'))showDanger('vent');
+        if(q.has('sos'))showDanger('sos');
+    })();
 </script>
 </body>
 </html>
