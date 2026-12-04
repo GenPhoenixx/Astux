@@ -1,20 +1,18 @@
-/* Ergonomie « explorateur fatigué » : police système, texte >= 18 px,
-   boutons >= 56 px, fort contraste. */
 :root {
-  --bg: #111;
-  --fg: #f2f2f2;
-  --muted: #9a9a9a;
-  --accent: #e8a33d;
-  --warn: #ff9800;
-  --danger: #e53935;
-  color-scheme: dark;
+  --bg: #f3f3f0;
+  --fg: #121212;
+  --muted: #4a4a46;
+  --accent: #f25c05;
+  --warn: #a63a00;
+  --danger: #c8211b;
+  color-scheme: light;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
 body {
   background: var(--bg);
   color: var(--fg);
-  font: 18px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font: 18px/1.4 'IBM Plex Sans Condensed', 'Arial Narrow', system-ui, sans-serif;
 }
 #app { max-width: 480px; margin: 0 auto; padding: 16px; min-height: 100dvh; }
 button {
