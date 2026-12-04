@@ -164,6 +164,7 @@ C'est Tag-Q qu'il faut mettre en avant devant le jury EPSI : la balise répond d
 - Hygrométrie : évolue à l'inverse de la température, entre 5 et 25 %.
 - Bruit : hash entier déterministe de `(seed, capteur, ⌊t / 10 s⌋)`, interpolé pour éviter les sauts.
 - Batteries : décharge linéaire depuis la dernière recharge, recharge solaire en journée pour le camp.
+- Balises Tag-Q (`tags(t)` / `Tags(t)`) : le sac est au camp (-24.73412, 15.29285). Dans le sac, la position flotte de ±1 m (bruit GPS). Toutes les 30 minutes, chaque balise a 8 % de chances d'avoir été oubliée à l'un des 4 endroits du camp (tente, atelier, panneaux, abri QrX16). L'objet est présent s'il est à 3 m du sac ou moins. La batterie suit un cycle propre à chaque objet, calculé en entiers (radio : −80 points en 40 h ; gourde : −25 points en 20 jours). Température interne : air + 2 °C dans le sac, air + 6 °C au soleil. Un objet est prêt s'il est présent avec au moins 50 % de batterie. Les longitudes utilisent un nombre fixe de mètres par degré, pour éviter des calculs trigonométriques qui pourraient diverger entre Go et JS.
 - Événements (serpent, rafale, orage) : un hash par fenêtre de 10 minutes, comparé à un seuil de probabilité. Un « mode démo » caché permet de forcer un événement.
 
 **Parité Go / JS :** le hash n'utilise que des entiers 32 bits (`Math.imul` et `>>> 0` en JS, `uint32` en Go), et les valeurs sont arrondies à 0,1 avant affichage. Un test compare les deux implémentations sur 1 000 instants.

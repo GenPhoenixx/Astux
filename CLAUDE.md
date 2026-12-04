@@ -49,11 +49,12 @@ On attend une application web multi-plateforme en 3 blocs :
 
 ## État actuel (3 déc., ~22h)
 - **Phase 1 « Squelette » terminée et en ligne** sur https://astux.alwaysdata.net.
-  - Le serveur Go répond `/`, `/help` et `/healthz`. Il renvoie du texte 80 colonnes à curl et le front HTML au navigateur. Les pages `/sortie`, `/taches` et `/meteo` affichent pour l'instant « en construction ».
+  - Le serveur Go répond `/`, `/help` et `/healthz`. Il renvoie du texte 80 colonnes à curl et le front HTML au navigateur. Les pages `/taches` et `/meteo` affichent pour l'instant « en construction ».
   - Le jumeau ne calcule qu'une mesure, `airTemp()`, en JS et en Go. Le test de parité passe sur 1 000 instants.
+- **Balises GPS Tag-Q (branche `feat/tagq`)**, premier objet connecté de bout en bout : 6 balises calculées par `tags(t)` en JS (`web/src/lib/twin.js`) et `Tags(t)` en Go (`server/twin/tagq.go`), avec parité champ par champ sur 1 000 instants. curl les affiche dans `/sortie` (liste complète et verdict) et `/` (seulement les objets à régler). Le navigateur les affiche avec un composant de test, `web/src/components/Sac.svelte`, que l'IHM remplacera. Les autres objets connectés attendent que celui-ci soit validé.
   - Le front Svelte propose le choix du rôle (Explorateur / QG) et une vue Cockpit qui affiche la température de l'air. La vue Star Command est vide.
   - Un Dockerfile multi-étapes produit une image `scratch` : 7,1 Mo sous `--memory=300m`.
-- **Pas encore fait** : `signal.go`, `snapshot.go`, Yjs / P2P (`p2p.js` est vide), les alertes (`alerts.js` est vide), les autres capteurs du jumeau, `P2P.md` et la fiche Tag-Q.
+- **Pas encore fait** : `signal.go`, `snapshot.go`, Yjs / P2P (`p2p.js` est vide), les alertes (`alerts.js` est vide), les autres capteurs du jumeau (station Oryx au-delà de l'air, CH2019, QrX16, bracelet), `P2P.md` et la fiche Tag-Q.
 - **Écarts déjà intégrés dans ARCHITECTURE.md** : le hash du jumeau a besoin d'un `>>> 0` final. `clock.js` s'appelle `clock.svelte.js`, car Svelte 5 l'impose pour une rune hors composant.
 - **Environnement local** : Go est installé dans `~/.local/go`, sans droits root (ajouter `$HOME/.local/go/bin` au `PATH`). Node 20.19. Pour utiliser Docker, l'utilisateur doit appartenir au groupe `docker`.
 - **Équipe (5 personnes)** : Lillian = serveur (A), Alexandre = P2P (C), Meriem et Anaïs = IHM (B), Martin = IoT / jumeau (D). Détail dans `ARCHITECTURE.md` §10.

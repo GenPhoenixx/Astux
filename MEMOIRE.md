@@ -11,6 +11,7 @@ Notre cible interne : **< 200 Mo** au total (serveur + onglet), pour garder 100 
 | 03/12 ~20h55 | phase 1 (squelette) | Serveur Go en conteneur, RSS vu de l'intérieur | **9,6 MiB** (tas Go 0,4 MiB, sys 8,0 MiB, 3 goroutines) | ≤ 20 Mo | `/healthz` |
 | 03/12 ~20h20 | phase 1 (squelette) | Serveur Go hors Docker (RSS) | 13,8 MiB (tas Go 1,3 MiB) | ≤ 20 Mo | `/healthz` |
 | 03/12 ~20h20 | phase 1 (squelette) | Bundle JS initial | 37,5 Ko (14,9 Ko gzip) | ≤ 60 Ko gzip | `vite build` |
+| 04/12 ~02h | feat/tagq (balises Tag-Q) | Bundle JS initial | 46,7 Ko (18,8 Ko gzip) | ≤ 60 Ko gzip | `vite build` |
 | | | Serveur sous charge (50 onglets + 50 curl) | à mesurer | ≤ 60 Mo | `docker stats` + `hey` |
 | | | Tas JS de l'onglet après 30 min | à mesurer | ≤ 40 Mo, stable | DevTools → Memory |
 | | | Onglet complet | à mesurer | ≤ 150 Mo | Chrome, Shift+Échap |
