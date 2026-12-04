@@ -27,6 +27,10 @@ curl -sL --max-time 10 https://astux.alwaysdata.net/help     # aide et liste des
 curl -s https://astux.alwaysdata.net/healthz                 # état + mémoire (RSS)
 ```
 
+### Interfaces serveur
+- `/signal` : WebSocket de signalisation y-webrtc ; aucune donnée Yjs n'est relayée.
+- `/api/snapshot` : `PUT` un objet JSON de check-list (64 Ko maximum), puis `GET` pour le relire. Le snapshot est facultatif, en mémoire et perdu au redémarrage ; `GET` renvoie `404` tant qu'il n'a pas été envoyé.
+
 ### Déploiement (alwaysdata, offre gratuite)
 Le site tourne en « programme utilisateur » : un seul binaire Go, front embarqué.
 Une seule personne déploie à la fois ; on ne déploie que du code validé (pas de commit direct sur `main`).
