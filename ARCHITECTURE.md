@@ -49,7 +49,7 @@ Le serveur ne relaie jamais le contenu Yjs. Les mesures du jumeau ne circulent s
 
 | Brique | Choix | Rôle | Défi |
 |---|---|---|---|
-| Serveur | Go 1.24+ (1.27 en local), `net/http` (+ `nhooyr.io/websocket` ou `gorilla/websocket`) | Statique, signalisation WebRTC, rendu curl, snapshot | Red Bull, curl, AXOPEN |
+| Serveur | Go 1.24+ (1.27 en local), `net/http` + `gorilla/websocket` | Statique, signalisation WebRTC, rendu curl, snapshot | Red Bull, curl, AXOPEN |
 | Front | Svelte 5 + Vite, sans kit UI | Cockpit, check-list, carte, vue QG | Sujet, Red Bull |
 | Synchro P2P | Yjs + y-webrtc | Documents partagés Explorateur ↔ QG, fusion sans conflit | AXOPEN |
 | Stockage local | y-indexeddb | Copie complète chez chaque pair, fonctionnement hors ligne | AXOPEN |
@@ -70,8 +70,8 @@ Le serveur a trois rôles : servir le front, mettre les pairs en relation et ré
 |---|---|---|---|
 | `/` et toutes les pages | GET | HTML du front, ou texte 80 colonnes pour un client terminal | Négociation via `Accept` / `User-Agent` |
 | `/assets/*` | GET | Fichiers Vite, `Cache-Control: immutable` | Embarqués via `embed.FS` |
-| `/signal` | WebSocket | Signalisation y-webrtc (subscribe/publish par salle) | Ne transporte que les offres SDP et les candidats ICE |
-| `/api/snapshot` | PUT / GET | Dernier instantané JSON de la check-list | Facultatif, en mémoire, plafonné à 64 Ko |
+| `/signal` | WebSocket (GET) | Signalisation y-webrtc (subscribe/publish par salle) | 200 connexions max, messages de 64 Ko max |
+| `/api/snapshot` | PUT / GET | Dernier instantané JSON de la check-list | Facultatif, en mémoire, objet JSON plafonné à 64 Ko |
 | `/healthz` | GET | `ok` + RSS du processus | Sert aussi de preuve mémoire |
 | `/help` | GET | Aide en texte sur les routes curl | Pour le jury Niort Tech |
 
@@ -103,7 +103,9 @@ func root(w http.ResponseWriter, r *http.Request) {
 }
 ```
 
-**Signalisation :** on reproduit le protocole du serveur Node de y-webrtc (messages `subscribe`, `unsubscribe`, `publish`, `ping`) en environ 80 lignes de Go. Une map `salle → ensemble de connexions`, protégée par un mutex, est nettoyée à chaque déconnexion. Le serveur ne voit passer que des descriptions de connexion, jamais de contenu Yjs.
+**Signalisation :** le serveur reproduit le protocole du serveur Node de y-webrtc (messages `subscribe`, `unsubscribe`, `publish`, `ping`). Les messages `publish` sont diffusés aux abonnés de la salle, y compris à l'expéditeur, et reçoivent le champ `clients` attendu par y-webrtc. Les salles et les connexions sont nettoyées à la déconnexion. Limites : 200 connexions simultanées, 16 salles et 128 octets par nom de salle, 64 Ko par message. Un ping WebSocket part toutes les 25 s ; une connexion sans pong est fermée après 55 s. Le serveur ne relaie que les messages de signalisation (annonces, SDP et candidats ICE), jamais les mises à jour Yjs.
+
+**Snapshot :** `PUT /api/snapshot` accepte uniquement un objet JSON valide de 64 Ko maximum et répond `204`. `GET` renvoie le dernier objet ou `404` avant le premier envoi. La copie est volatile et partagée uniquement par les requêtes servies par ce processus Go ; elle disparaît au redémarrage.
 
 **Garde-fous mémoire :** `GOMEMLIMIT=200MiB`, `http.MaxBytesReader` sur les corps de requête, 200 connexions WebSocket au maximum, timeouts HTTP.
 

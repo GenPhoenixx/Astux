@@ -54,15 +54,15 @@ On attend une application web multi-plateforme en 3 blocs :
   - Le jumeau ne calcule qu'une mesure, `airTemp()`, en JS et en Go. Le test de parité passe sur 1 000 instants.
   - Le front Svelte propose le choix du rôle (Explorateur / QG) et une vue Cockpit qui affiche la température de l'air. La vue Star Command est vide.
   - Un Dockerfile multi-étapes produit une image `scratch` : 7,1 Mo sous `--memory=300m`.
-- **Pas encore fait** : `signal.go`, `snapshot.go`, Yjs / P2P (`p2p.js` est vide), les alertes (`alerts.js` est vide), les autres capteurs du jumeau, `P2P.md` et la fiche balise GPS.
+- **Serveur phase 2** : signalisation y-webrtc (`/signal`) et snapshot facultatif (`/api/snapshot`) implémentés. Restent à faire : Yjs / P2P (`p2p.js` est vide), les alertes (`alerts.js` est vide), les autres capteurs du jumeau, `P2P.md` et la fiche balise GPS.
 - **Écarts déjà intégrés dans ARCHITECTURE.md** : le hash du jumeau a besoin d'un `>>> 0` final. `clock.js` s'appelle `clock.svelte.js`, car Svelte 5 l'impose pour une rune hors composant.
 - **Environnement local** : Go est installé dans `~/.local/go`, sans droits root (ajouter `$HOME/.local/go/bin` au `PATH`). Node 20.19. Pour utiliser Docker, l'utilisateur doit appartenir au groupe `docker`.
 - **Équipe (5 personnes)** : Lillian = serveur (A), Alexandre = P2P (C), Meriem et Anaïs = IHM (B), Martin = IoT / jumeau (D). Détail dans `ARCHITECTURE.md` §10.
 - **Encore inconnu** : l'heure limite de rendu.
 
 ## Prochaine étape
-Phase 2 (21h – 0h), à mener en parallèle, rôles A à D décrits dans `ARCHITECTURE.md` §10 :
-- **A, serveur (Lillian)** : `signal.go` (protocole y-webrtc, 200 WebSocket au maximum, ping plus fréquent que la coupure à 60 s du proxy alwaysdata) et `snapshot.go`.
+Phase 2, rôles A à D décrits dans `ARCHITECTURE.md` §10 :
+- **A, serveur (Lillian)** : terminé — `signal.go` (`/signal`, protocole y-webrtc, 200 WebSocket au maximum, ping toutes les 25 s) et `snapshot.go` (`/api/snapshot`).
 - **B, IHM (Meriem, Anaïs)** : vue Cockpit complète, composants `Jauge` et `Alerte`, `alerts.js` à 3 niveaux.
 - **C, P2P (Alexandre)** : `p2p.js` (Y.Doc, y-webrtc vers `/signal`, y-indexeddb), synchronisation entre deux onglets, Star Command.
 - **D, IoT / jumeau (Martin)** : les autres capteurs (sol, hygrométrie, vent, pression, balises GPS : position et batterie) en JS et en Go avec la parité, page texte `/meteo`, `MEMOIRE.md` et la fiche balise GPS.
