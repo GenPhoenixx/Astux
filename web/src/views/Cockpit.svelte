@@ -14,28 +14,38 @@
   $effect(useClock);
 </script>
 
-<header>
-  <h1>Cockpit</h1>
-  <button onclick={onquit} aria-label="Changer de rôle">Rôle</button>
-</header>
+<main class="cockpit">
+  <header>
+    <h1>Cockpit</h1>
+    <button onclick={onquit} aria-label="Changer de rôle">Rôle</button>
+  </header>
 
-<Liaison cible="qg" />
+  <div class="liaison"><Liaison cible="qg" /></div>
 
-{#if demo}
-  <p class="demo">Mode démo : horloge avancée au prochain {demo.kind}</p>
-{/if}
+  {#if demo}
+    <p class="demo">Mode démo : horloge avancée au prochain {demo.kind}</p>
+  {/if}
 
-<Station now={clock.now} />
-
-<Bracelet now={clock.now} />
-
-<Balises now={clock.now} />
-
-<Robots now={clock.now} />
-
-<Messages destinataire="qg" max={3} />
+  <div class="sections">
+    <Station now={clock.now} />
+    <Bracelet now={clock.now} />
+    <Balises now={clock.now} />
+    <Robots now={clock.now} />
+    <Messages destinataire="qg" max={3} />
+  </div>
+</main>
 
 <style>
-  header { display: flex; justify-content: space-between; align-items: center; }
-  .demo { color: var(--warn); font-weight: 700; }
+  .cockpit { padding-top: 24px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-bottom: 16px; border-bottom: 2px solid var(--fg); }
+  h1 { margin: 0; font-size: 36px; line-height: 1; }
+  header button { min-height: 44px; border: 2px solid var(--fg); border-radius: 0; color: var(--fg); }
+  .liaison { padding: 14px 0; }
+  .demo { margin: 0 0 16px; padding: 12px; background: var(--accent); color: var(--fg); font-weight: 700; }
+  .sections :global(section) { border-top: 2px solid var(--fg); padding: 0 0 16px; }
+  .sections :global(h2) { gap: 12px; margin: 14px 0 8px; font-size: 20px; }
+  .sections :global(li) { border-color: #c9c8c2; }
+  .sections :global(input) { border-color: var(--fg); border-radius: 0; }
+  .sections :global(button.primary) { border: 2px solid var(--fg); border-radius: 0; background: var(--fg); color: var(--bg); }
+  .cockpit :global(button:focus-visible), .cockpit :global(input:focus-visible) { outline: 3px solid var(--warn); outline-offset: 3px; }
 </style>
