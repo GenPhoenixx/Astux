@@ -135,7 +135,7 @@ L'utilisateur choisit son rôle à l'ouverture : **Explorateur** ou **QG**. Les 
 |---|---|---|
 | Info | Tâche bientôt due, orage prévu dans les 6 h | Badge discret |
 | Attention | Indice de chaleur élevé, tâche en retard, balise sous 30 % ou à plus de 10 m du sac | Bandeau orange + vibration courte |
-| Danger | Orage ou vent de sable imminent (station météo), SOS | Plein écran rouge + son + vibration longue + envoi immédiat au QG |
+| Danger | Orage ou vent de sable imminent (station météo), serpent détecté par CH2019, SOS | Plein écran rouge + son + vibration longue + envoi immédiat au QG |
 
 **Télé-assistance :** le QG suit la position GPS du téléphone, les alertes et leurs acquittements, et peut écrire à l'explorateur. Le score de vigilance (test de réflexes, accéléromètre) est abandonné : concept jugé trop flou par l'équipe (4 déc.).
 
@@ -153,14 +153,18 @@ Le jumeau est une fonction pure `mesure(capteur, t)`. À la même seconde, le na
 |---|---|---|
 | Station météo du camp « Oryx » | Température de l'air et du sol, hygrométrie, vent, pression | Cockpit, indice de chaleur, alertes orage et vent de sable |
 | Balise GPS (B1 à B6, une par équipement de sortie) | Position GPS, batterie | Carte ; check-list de sortie : l'objet est-il à moins de 10 m du sac, et la balise tiendra-t-elle la durée prévue ? |
+| Robot sentinelle CH2019 | Position sur la ronde, détection de serpent, batterie | Alerte Danger serpent |
+| Mule QrX16 | Position, batterie, charge | Cockpit, retour automatique au camp |
+| Bracelet physio | Fréquence cardiaque, température cutanée | Indice de coup de chaleur, télé-assistance |
 
-Deux objets seulement, pour que ce soit faisable en une nuit (décision d'équipe du 4 déc.) : les robots CH2019 et QrX16 et le bracelet physio ne sont pas simulés. Les balises GPS sont l'objet à mettre en avant devant le jury EPSI : elles répondent directement à la question du sujet « le matériel est-il présent et en état pour la durée de la sortie ? ».
+Le sujet mentionne explicitement les robots et « quelques paramètres physiologiques » : les cinq objets restent dans le périmètre (décision du 4 déc., qui annule la réduction à deux objets). Ils sont ajoutés un par un, dans cet ordre : balises GPS, station Oryx, puis robots et bracelet. Les balises GPS sont l'objet à mettre en avant devant le jury EPSI : elles répondent directement à la question du sujet « le matériel est-il présent et en état pour la durée de la sortie ? ».
 
 **Modèle des mesures**
 - Cycle jour/nuit : sinusoïde sur 24 h en heure de Namibie (UTC+2), minimum vers 3 h, maximum vers 15 h. L'air varie d'environ 20 °C la nuit à 45 °C l'après-midi, le sol monte jusqu'à 70 °C.
 - Hygrométrie : évolue à l'inverse de la température, entre 5 et 25 %.
 - Bruit : hash entier déterministe de `(seed, capteur, ⌊t / 10 s⌋)`, interpolé pour éviter les sauts.
 - Batteries : décharge linéaire depuis la dernière recharge, recharge solaire en journée pour le camp.
+- Balises GPS, implémentation actuelle (`tags(t)` / `Tags(t)`, à aligner sur le tableau ci-dessus : seuil de 10 m, alerte sous 30 %) : le sac est au camp (-24.73412, 15.29285). Dans le sac, la position flotte de ±1 m (bruit GPS). Toutes les 30 minutes, chaque balise a 8 % de chances d'avoir été oubliée à l'un des 4 endroits du camp (tente, atelier, panneaux, abri QrX16). L'objet est présent s'il est à 3 m du sac ou moins. La batterie suit un cycle propre à chaque objet, calculé en entiers (radio : −80 points en 40 h ; gourde : −25 points en 20 jours). Température interne : air + 2 °C dans le sac, air + 6 °C au soleil. Un objet est prêt s'il est présent avec au moins 50 % de batterie. Les longitudes utilisent un nombre fixe de mètres par degré, pour éviter des calculs trigonométriques qui pourraient diverger entre Go et JS.
 - Événements (rafale, vent de sable, orage) : un hash par fenêtre de 10 minutes, comparé à un seuil de probabilité. Un « mode démo » caché permet de forcer un événement.
 
 **Parité Go / JS :** le hash n'utilise que des entiers 32 bits (`Math.imul` et `>>> 0` en JS, `uint32` en Go), et les valeurs sont arrondies à 0,1 avant affichage. Un test compare les deux implémentations sur 1 000 instants.

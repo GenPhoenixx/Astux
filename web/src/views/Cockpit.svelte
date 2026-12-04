@@ -3,6 +3,7 @@
   // calculée par le jumeau (même valeur que `curl <site>`).
   import { airTemp } from '../lib/twin.js';
   import { clock, useClock } from '../lib/clock.svelte.js';
+  import Sac from '../components/Sac.svelte';
 
   let { onquit } = $props();
   $effect(useClock);
@@ -19,7 +20,9 @@
   <span class="value">{air.toFixed(1)} °C</span>
 </section>
 
-<p class="todo">Alertes, robots, sac Tag-Q : phase 2.</p>
+<Sac now={clock.now} />
+
+<p class="todo">Alertes, robots : phase 2.</p>
 
 <style>
   header { display: flex; justify-content: space-between; align-items: center; }

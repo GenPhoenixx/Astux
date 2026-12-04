@@ -23,3 +23,22 @@ func TestWidth80(t *testing.T) {
 		}
 	}
 }
+
+// Render tronque à 80 colonnes en dernier recours (Fit) : ce test vérifie que
+// les pages du sac ne sont jamais tronquées, quel que soit l'état des balises
+// (une semaine, toutes les 7 minutes).
+func TestTagLinesNeverTruncated(t *testing.T) {
+	start := time.Date(2026, 12, 3, 0, 0, 0, 0, Namib)
+	for i := 0; i < 7*24*60/7; i++ {
+		now := start.Add(time.Duration(i) * 7 * time.Minute)
+		for name, page := range map[string]func(*strings.Builder, time.Time){"/": cockpit, "/sortie": sortie} {
+			var b strings.Builder
+			page(&b, now)
+			for _, l := range strings.Split(b.String(), "\n") {
+				if n := utf8.RuneCountInString(l); n > Width {
+					t.Fatalf("%s à %s : %d colonnes\n%q", name, now, n, l)
+				}
+			}
+		}
+	}
+}
