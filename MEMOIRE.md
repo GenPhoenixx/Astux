@@ -45,4 +45,4 @@ CONTAINER ID   NAME            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O  
 - Mesure sous charge (`hey -n 5000 -c 50`), avant / après.
 - Deux heap snapshots à 30 min d'intervalle (la mémoire ne doit pas croître).
 - Vues et Leaflet chargés via `import()`, détruits en quittant la vue.
-- `Y.Array` tronqués (50 vigilance, 100 messages), 200 WebSocket max sur `/signal`.
+- `Y.Array` tronqués (50 alertes, 100 messages), 200 WebSocket max sur `/signal`.

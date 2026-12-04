@@ -32,12 +32,13 @@ On attend une application web multi-plateforme en 3 blocs :
 - **Stack** : serveur **Go** minimal (un seul binaire avec le front embarqué) + front **Svelte 5 / Vite** + **Yjs / y-webrtc / y-indexeddb** pour le P2P. Repli possible : Node sans framework si personne ne maîtrise Go.
 - **Contradiction curl / P2P résolue ainsi** :
   - Les mesures du jumeau numérique sont une **fonction déterministe du temps**, implémentée à l'identique en `twin.js` et `twin.go`. Navigateur et curl affichent donc les mêmes valeurs sans aucun échange.
-  - Les données saisies par les humains (check-list, tâches, alertes, vigilance, messages) circulent **en P2P** entre l'appli Explorateur et l'appli QG.
+  - Les données saisies par les humains (check-list, tâches, alertes, messages) circulent **en P2P** entre l'appli Explorateur et l'appli QG.
   - Le serveur se limite à 3 rôles : servir les fichiers, assurer la signalisation WebRTC (`/signal`) et produire le rendu texte pour curl. Il peut aussi stocker un instantané facultatif de la check-list (`/api/snapshot`).
-- **Objet connecté principal (EPSI)** : la balise GPS **Tag-Q**, posée sur chaque équipement, qui remonte sa position (donc sa présence dans le sac), sa batterie et sa température. S'y ajoutent la station météo « Oryx », CH2019, QrX16 et un bracelet physio.
+- **Objets connectés (EPSI), deux seulement** : la **station météo « Oryx »** du camp et des **balises GPS** (B1 à B6, une par équipement de sortie) qui remontent position et batterie, affichées sur la carte et utilisées par la check-list de sortie. Robots CH2019 / QrX16 et bracelet physio non simulés (trop pour une nuit, décision du 4 déc.).
+- **Pas de score de vigilance** : concept jugé trop flou (décision du 4 déc.). La télé-assistance passe par la position GPS, les alertes acquittées et les messages.
 - **Budget mémoire visé** : moins de 200 Mo au total (serveur ≤ 20 Mo au repos, tas JS ≤ 40 Mo). Premières mesures du serveur : 7 à 10 Mo (détail dans `MEMOIRE.md`). La preuve se fait en local avec `docker run --memory=300m`.
 - **Hébergement** : **alwaysdata**, offre gratuite (1 Go de disque, 256 Mo de RAM), compte `astux`, URL https://astux.alwaysdata.net. Le site est un « programme utilisateur » qui lance le binaire Go seul, sans Docker. Le serveur écoute sur `$IP:$PORT`, fournis par alwaysdata. Fly.io (carte bancaire exigée) et Render gratuit (mise en veille, environ 1 min de réveil : le curl du jury échouerait) ont été écartés. La procédure de déploiement est dans `README.md`.
-- **Design** : direction « Relevé », validée par l'équipe. Fond clair, courbes de niveau, filets, IBM Plex Sans Condensed + IBM Plex Mono, orange = attention, mode nuit rouge sur noir. Le cockpit n'affiche que ce qui demande une action. Toute vue Svelte suit `design/DESIGN.md` (variables `design/tokens.css`, maquettes `design/maquettes/`). Pas de cartes arrondies « lisses ».
+- **Design** : direction « Relevé », validée par l'équipe. Fond clair, courbes de niveau, filets, IBM Plex Sans Condensed + IBM Plex Mono, orange = attention, mode sombre sur noir pur pour la batterie (le rouge sur noir est abandonné). Le cockpit n'affiche que ce qui demande une action. Toute vue Svelte suit `design/DESIGN.md` (variables `design/tokens.css`, maquettes `design/maquettes/`). Pas de cartes arrondies « lisses ».
 - **Licence** : MIT (`LICENSE`). Le règlement impose une production sous licence libre et des briques libres : Go (BSD-3), Svelte, Vite et Yjs (MIT).
 
 ## Règles de travail
@@ -53,11 +54,10 @@ On attend une application web multi-plateforme en 3 blocs :
   - Le jumeau ne calcule qu'une mesure, `airTemp()`, en JS et en Go. Le test de parité passe sur 1 000 instants.
   - Le front Svelte propose le choix du rôle (Explorateur / QG) et une vue Cockpit qui affiche la température de l'air. La vue Star Command est vide.
   - Un Dockerfile multi-étapes produit une image `scratch` : 7,1 Mo sous `--memory=300m`.
-- **Pas encore fait** : `signal.go`, `snapshot.go`, Yjs / P2P (`p2p.js` est vide), les alertes (`alerts.js` est vide), les autres capteurs du jumeau, `P2P.md` et la fiche Tag-Q.
+- **Pas encore fait** : `signal.go`, `snapshot.go`, Yjs / P2P (`p2p.js` est vide), les alertes (`alerts.js` est vide), les autres capteurs du jumeau, `P2P.md` et la fiche balise GPS.
 - **Écarts déjà intégrés dans ARCHITECTURE.md** : le hash du jumeau a besoin d'un `>>> 0` final. `clock.js` s'appelle `clock.svelte.js`, car Svelte 5 l'impose pour une rune hors composant.
 - **Environnement local** : Go est installé dans `~/.local/go`, sans droits root (ajouter `$HOME/.local/go/bin` au `PATH`). Node 20.19. Pour utiliser Docker, l'utilisateur doit appartenir au groupe `docker`.
 - **Équipe (5 personnes)** : Lillian = serveur (A), Alexandre = P2P (C), Meriem et Anaïs = IHM (B), Martin = IoT / jumeau (D). Détail dans `ARCHITECTURE.md` §10.
-- **Design** : les maquettes de `design/` sont en cours de simplification. Les écarts avec ARCHITECTURE.md (polices web, tailles tactiles, carte SVG au lieu de Leaflet) seront tranchés avec la nouvelle version. Les robots et les paramètres physiologiques restent affichés, car le sujet les mentionne.
 - **Encore inconnu** : l'heure limite de rendu.
 
 ## Prochaine étape
@@ -65,4 +65,4 @@ Phase 2 (21h – 0h), à mener en parallèle, rôles A à D décrits dans `ARCHI
 - **A, serveur (Lillian)** : `signal.go` (protocole y-webrtc, 200 WebSocket au maximum, ping plus fréquent que la coupure à 60 s du proxy alwaysdata) et `snapshot.go`.
 - **B, IHM (Meriem, Anaïs)** : vue Cockpit complète, composants `Jauge` et `Alerte`, `alerts.js` à 3 niveaux.
 - **C, P2P (Alexandre)** : `p2p.js` (Y.Doc, y-webrtc vers `/signal`, y-indexeddb), synchronisation entre deux onglets, Star Command.
-- **D, IoT / jumeau (Martin)** : les autres capteurs (sol, hygrométrie, vent, Tag-Q, CH2019, QrX16, bracelet) en JS et en Go avec la parité, page texte `/meteo`, `MEMOIRE.md` et la fiche Tag-Q.
+- **D, IoT / jumeau (Martin)** : les autres capteurs (sol, hygrométrie, vent, pression, balises GPS : position et batterie) en JS et en Go avec la parité, page texte `/meteo`, `MEMOIRE.md` et la fiche balise GPS.

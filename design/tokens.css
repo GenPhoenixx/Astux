@@ -34,18 +34,20 @@
   --gutter: 16px;         /* marge latérale téléphone */
 }
 
-/* Mode nuit : rouge sur noir (vision nocturne). Classe posée sur <html>. */
-.nuit {
+/* Mode sombre : noir pur (pixels éteints sur écran OLED = batterie économisée),
+   texte blanc cassé, orange et bleu éclaircis pour rester lisibles. Classe posée sur <html>.
+   Contrastes sur #000 : ink 16,5:1 · ink2 8,1:1 · accent-text 9:1 · blue 8,8:1. */
+.sombre {
   --ground: #000000;
-  --ink: #FF4433;
-  --ink2: #D93A2B;
-  --rule: #FF4433;
-  --hair: #4A1712;
-  --accent: #FF4433;
+  --ink: #E6E4DE;
+  --ink2: #A3A19A;
+  --rule: #E6E4DE;
+  --hair: #34332F;
+  --accent: #F25C05;      /* le bloc ATTENTION reste orange plein, texte noir */
   --onaccent: #000000;
-  --accent-text: #FF4433;
-  --blue: #FF4433;
-  --contour: rgba(255, 68, 51, .18);
+  --accent-text: #FF8A3D;
+  --blue: #7FA6FF;
+  --contour: rgba(230, 228, 222, .10);
   --onink: #000000;
 }
 
