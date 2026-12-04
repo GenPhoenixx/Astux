@@ -64,6 +64,8 @@ func newMux() *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", healthz)
 	mux.HandleFunc("GET /signal", signalHandler)
+	mux.HandleFunc("GET /api/snapshot", snapshotHandler)
+	mux.HandleFunc("PUT /api/snapshot", snapshotHandler)
 	mux.HandleFunc("GET /{path...}", root) // gère aussi /help (texte ou HTML)
 	return mux
 }
