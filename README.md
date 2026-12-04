@@ -11,7 +11,15 @@ Prends tes ailes !, Débranchez le serveur !, Ctrl+Alt+Lab, curl-moi ça.
 cd web && npm install && npm run build   # front -> server/dist (embarqué dans Go)
 cd server && go run .                    # http://localhost:8080
 cd web && npm run dev                    # (option) hot reload sur :5173, proxy vers :8080
+# port 8080 déjà pris : PORT=8099 go run .  puis  API=http://localhost:8099 npm run dev
 ```
+
+### Démo P2P (Explorateur ↔ QG)
+1. Ouvrir le site sur deux appareils (ou deux navigateurs différents), garder le même code mission (`namib` par défaut, ou `?mission=xxx` dans l'URL).
+2. Choisir « Explorateur » sur l'un, « QG — Star Command » sur l'autre : chacun affiche « … en direct ● · liaison directe WebRTC ».
+3. Les messages passent de navigateur à navigateur. Fermer un côté, écrire de l'autre, rouvrir : le message est rattrapé.
+
+Deux onglets du même navigateur se synchronisent aussi, par BroadcastChannel (« même navigateur »). Détails et limites : [P2P.md](P2P.md).
 
 ### Tests
 ```sh
@@ -40,7 +48,7 @@ Les étapes 1 à 4 sont enchaînées par `&&` : au premier échec, rien n'est en
 ```sh
 export PATH=$HOME/.local/go/bin:$PATH                         # 0. Go installé sans root
 node tests/twin-parity.mjs && (cd server && go test ./...) && # 1. tests : sinon on s'arrête
-(cd web && npm run build) &&                                  # 2. front -> server/dist
+(cd web && npm ci && npm run build) &&                        # 2. dépendances + front -> server/dist
 (cd server && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
   go build -trimpath -ldflags "-s -w" -o cockpit .) &&        # 3. binaire statique (~7 Mo)
 grep -q "MODE DÉMO" server/cockpit &&                         # 3 bis. binaire bien à jour
@@ -77,4 +85,4 @@ Mesures : voir [MEMOIRE.md](MEMOIRE.md).
 
 ### Licence
 Code sous licence [MIT](LICENSE) © 2026 Équipe Astux. Dépendances libres : Go (BSD-3),
-Svelte et Vite (MIT).
+Svelte, Vite, Yjs, y-webrtc, y-indexeddb et simple-peer (MIT).

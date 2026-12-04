@@ -15,6 +15,9 @@ Notre cible interne : **< 200 Mo** au total (serveur + onglet), pour garder 100 
 | 04/12 ~05h | feat/balises-oryx (balises B1-B6 + station) | Bundle JS initial | 49,0 Ko (19,6 Ko gzip) | ≤ 60 Ko gzip | `vite build` |
 | 04/12 ~05h30 | feat/robots-bracelet (5 objets + mode démo) | Bundle JS initial | 55,3 Ko (22,0 Ko gzip) | ≤ 60 Ko gzip | `vite build` |
 | 04/12 ~05h30 | feat/robots-bracelet | Serveur Go hors Docker (RSS) | 12,3 MiB | ≤ 20 Mo | `/healthz` |
+| 04/12 ~07h | feat/p2p (socle P2P + messages) | Bundle JS initial | 68,8 Ko (27,2 Ko gzip) | ≤ 60 Ko gzip | `vite build` |
+| 04/12 ~07h | feat/p2p | Bibliothèques P2P, chargées au choix du rôle | Yjs 29,3 + y-webrtc 32,9 + y-indexeddb 1,2 Ko gzip | hors bundle initial | `vite build` |
+| 04/12 ~07h | feat/p2p | Serveur Go hors Docker (RSS), après le test P2P à 3 navigateurs | 14,9 MiB | ≤ 20 Mo | `/healthz` |
 | | | Serveur sous charge (50 onglets + 50 curl) | à mesurer | ≤ 60 Mo | `docker stats` + `hey` |
 | | | Tas JS de l'onglet après 30 min | à mesurer | ≤ 40 Mo, stable | DevTools → Memory |
 | | | Onglet complet | à mesurer | ≤ 150 Mo | Chrome, Shift+Échap |
@@ -43,10 +46,12 @@ CONTAINER ID   NAME            CPU %     MEM USAGE / LIMIT   MEM %     NET I/O  
 5. **Jumeau numérique calculé, jamais stocké** : aucune série en mémoire, ni côté serveur ni côté client.
 6. **Une seule horloge globale** côté front (`clock.svelte.js`), arrêtée quand plus aucune vue ne l'utilise.
 7. **Svelte 5 sans kit UI**, police système, icônes inline : bundle de 22 Ko gzip avec les cinq objets du jumeau.
+8. **P2P chargé à la demande** : Yjs, y-webrtc et y-indexeddb (63 Ko gzip) arrivent par `import()` au choix du rôle ; l'écran d'accueil ne les charge pas.
+9. **État P2P borné** : 100 messages au maximum dans le `Y.Array` (les plus anciens sont supprimés dans la même transaction), copies exposées aux vues en `$state.raw` (objets figés, pas de proxy profond), 8 connexions WebRTC au maximum par pair, document Yjs détruit (WebRTC, WebSocket, IndexedDB, awareness) quand on change de rôle.
 
 ## À venir (phases 2 à 4)
 
 - Mesure sous charge (`hey -n 5000 -c 50`), avant / après.
 - Deux heap snapshots à 30 min d'intervalle (la mémoire ne doit pas croître).
 - Vues et Leaflet chargés via `import()`, détruits en quittant la vue.
-- `Y.Array` tronqués (50 alertes, 100 messages), 200 WebSocket max sur `/signal`.
+- `Y.Array` des alertes tronqué à 50 (les messages sont déjà limités à 100), 200 WebSocket max sur `/signal`.
