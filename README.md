@@ -21,6 +21,10 @@ cd web && npm run dev                    # (option) hot reload sur :5173, proxy 
 
 Deux onglets du même navigateur se synchronisent aussi, par BroadcastChannel (« même navigateur »). Détails et limites : [P2P.md](P2P.md).
 
+La vue QG reprend les widgets du design « Relevé » pour les messages, la station,
+les balises, les robots et le bracelet. Les mesures sont simulées ; la carte,
+les tâches et la check-list partagée ne sont pas encore disponibles dans cette vue.
+
 ### Tests
 ```sh
 node tests/twin-parity.mjs     # régénère les valeurs JS du jumeau
