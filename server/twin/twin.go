@@ -31,10 +31,16 @@ func noise(sensor uint32, t float64) float64 {
 // jsRound reproduit Math.round (arrondi de .5 vers +inf, contrairement à math.Round).
 func jsRound(x float64) float64 { return math.Floor(x + 0.5) }
 
+// dayCycle : cycle jour/nuit dans [-1, 1], -1 vers 3 h et +1 vers 15 h
+// (heure de Namibie, UTC+2).
+func dayCycle(t float64) float64 {
+	h := math.Mod(math.Mod(t/3600+2, 24)+24, 24)
+	return math.Sin((2 * math.Pi * (h - 9)) / 24)
+}
+
 // AirTemp renvoie la température de l'air (°C) à l'instant t (secondes Unix).
 func AirTemp(t int64) float64 {
 	tf := float64(t)
-	h := math.Mod(math.Mod(tf/3600+2, 24)+24, 24) // heure de Namibie (UTC+2)
-	day := math.Sin((2 * math.Pi * (h - 9)) / 24)
+	day := dayCycle(tf)
 	return jsRound((32.5+12.5*day+2*noise(SensorAir, tf))*10) / 10
 }

@@ -25,7 +25,9 @@ func Render(w io.Writer, path string, now time.Time) bool {
 		help(&b)
 	case "/sortie":
 		sortie(&b, now)
-	case "/taches", "/meteo":
+	case "/meteo":
+		meteo(&b, now)
+	case "/taches":
 		header(&b, now)
 		fmt.Fprintf(&b, " %s : page en construction (phase 2).\n", path)
 		footer(&b)
@@ -50,86 +52,105 @@ func header(b *strings.Builder, now time.Time) {
 
 func footer(b *strings.Builder) {
 	b.WriteString(Line('-') + "\n")
-	b.WriteString(" Autres vues :  curl <site>/sortie   curl <site>/taches   curl <site>/help\n")
+	b.WriteString(" Autres vues :  curl <site>/sortie   /meteo   /taches   /help\n")
 	b.WriteString(Line('=') + "\n")
 }
 
 func cockpit(b *strings.Builder, now time.Time) {
 	header(b, now)
-	air := twin.AirTemp(now.Unix())
-	b.WriteString(" METEO DU CAMP (station Oryx)\n")
-	fmt.Fprintf(b, "   Air      %5.1f °C   %s\n", air, Bar(air, 50, 20))
+	m := twin.Station(now.Unix())
+	meteoBloc(b, m)
 	b.WriteString(Line('-') + "\n")
-	b.WriteString(" ALERTES      (phase 2)\n")
-	b.WriteString(" ROBOTS       QrX16 (mule), CH2019 (sentinelle) - phase 2\n")
+	alertes(b, m, now)
 	b.WriteString(Line('-') + "\n")
-	// Gestion par exception : seules les balises qui posent problème.
-	tags := twin.Tags(now.Unix())
-	ready := countReady(tags)
-	b.WriteString(Title(" SAC DE SORTIE (balises GPS Tag-Q)", verdict(ready, len(tags))+" ") + "\n")
-	for _, g := range tags {
+	// Gestion par exception : les balises en attention une par une,
+	// les autres regroupées sur une ligne.
+	bs := twin.Balises(now.Unix())
+	b.WriteString(Title(fmt.Sprintf(" BALISES GPS (%d)", len(bs)), verdict(bs)+" ") + "\n")
+	var okIDs []string
+	minOK := int64(100)
+	for _, g := range bs {
 		if !g.OK {
-			tagLine(b, g)
+			fmt.Fprintf(b, "   %s  %s %s %3d %%   %s %s\n",
+				g.ID, Pad(g.Name, 16), Bar(float64(g.Battery), 100, 6), g.Battery,
+				Pad(position(g), 20), warning(g))
+			continue
 		}
+		okIDs = append(okIDs, g.ID)
+		minOK = min(minOK, g.Battery)
 	}
+	if len(okIDs) > 0 {
+		fmt.Fprintf(b, "   %s>=%3d %%   avec l'explorateur\n",
+			Pad(strings.Join(okIDs, " "), 28), minOK)
+	}
+	b.WriteString(Line('-') + "\n")
+	b.WriteString(" ROBOTS       QrX16 (mule), CH2019 (sentinelle) - à venir\n")
 	footer(b)
 }
 
-// sortie : check-list complète du sac, d'après les balises Tag-Q.
+// sortie : check-list complète d'après les balises GPS B1 à B6.
 func sortie(b *strings.Builder, now time.Time) {
 	header(b, now)
-	tags := twin.Tags(now.Unix())
-	ready := countReady(tags)
-	b.WriteString(Title(" SAC DE SORTIE (balises GPS Tag-Q)", verdict(ready, len(tags))+" ") + "\n")
+	bs := twin.Balises(now.Unix())
+	b.WriteString(Title(" SORTIE - BALISES GPS", verdict(bs)+" ") + "\n")
 	b.WriteString(Line('-') + "\n")
-	b.WriteString("       OBJET              BATT.   TEMP.    POSITION\n")
-	for _, g := range tags {
-		tagLine(b, g)
+	b.WriteString("   ETAT  BALISE  OBJET           BATTERIE        AUTONOMIE  POSITION\n")
+	for _, g := range bs {
+		etat := "ok"
+		if !g.OK {
+			etat = "ATT."
+		}
+		// 3 + 6 + 8 + 16 + 16 + 11 + 20 = 80 colonnes au plus.
+		fmt.Fprintf(b, "   %s%s%s%s %3d %%  %s%s\n",
+			Pad(etat, 6), Pad(g.ID, 8), Pad(g.Name, 16), Bar(float64(g.Battery), 100, 6),
+			g.Battery, Pad(duree(g.Autonomy), 11), position(g))
 	}
 	b.WriteString(Line('-') + "\n")
-	fmt.Fprintf(b, " Prêt = dans le sac (%d m ou moins) et batterie d'au moins %d %%.\n",
-		twin.TagPresentM, twin.TagMinBatt)
-	fmt.Fprintf(b, " Sac au camp : %.5f, %.5f. Mesures calculées par le jumeau numérique.\n",
-		twin.CampLat, twin.CampLon)
+	fmt.Fprintf(b, " Il faut %d %% de batterie minimum. Une balise à plus de %d m du sac\n",
+		twin.BaliseMinBattery, twin.BaliseMaxM)
+	b.WriteString(" passe en attention. Positions calculées par le jumeau numérique.\n")
+	fmt.Fprintf(b, " Sac (B1) au camp : %.5f, %.5f.\n", twin.CampLat, twin.CampLon)
 	footer(b)
 }
 
-func countReady(tags []twin.Tag) int {
+// verdict : « PRÊT » ou « PAS PRÊT », barre et nombre de balises prêtes.
+func verdict(bs []twin.Balise) string {
 	n := 0
-	for _, g := range tags {
+	for _, g := range bs {
 		if g.OK {
 			n++
 		}
 	}
-	return n
+	v := "PAS PRÊT"
+	if n == len(bs) {
+		v = "PRÊT"
+	}
+	return fmt.Sprintf("%s  %s %d/%d", v, Bar(float64(n), float64(len(bs)), 6), n, len(bs))
 }
 
-func verdict(ready, total int) string {
-	if ready == total {
-		return fmt.Sprintf("PRÊT %d/%d", ready, total)
+func position(g twin.Balise) string {
+	if g.Near {
+		return "avec l'explorateur"
 	}
-	return fmt.Sprintf("PAS PRÊT %d/%d", ready, total)
+	return fmt.Sprintf("à %.0f m, %s", g.Dist, g.Where)
 }
 
-// tagLine : une ligne par balise, le problème en fin de ligne.
-func tagLine(b *strings.Builder, g twin.Tag) {
-	box, pos, warn := "[x]", "dans le sac", ""
-	if !g.Present {
-		box = "[ ]"
-		pos = fmt.Sprintf("%s, %.0f m", g.Where, g.Dist)
-		warn = "/!\\ absent"
+func warning(g twin.Balise) string {
+	low := g.Battery < twin.BaliseMinBattery
+	switch {
+	case low && !g.Near:
+		return "/!\\ batt., hors sac"
+	case low:
+		return "/!\\ à recharger"
+	case !g.Near:
+		return "/!\\ hors du sac"
 	}
-	if g.Battery < twin.TagMinBatt {
-		if warn == "" {
-			warn = "/!\\ à recharger"
-		} else {
-			warn += ", batt."
-		}
-	}
-	// 7 + 19 + 5 + 10 + 19 + 1 + 19 (alerte) = 80 colonnes au plus.
-	line := fmt.Sprintf("   %s %s%3d %%  %5.1f °C  %s",
-		box, Pad(g.Name, 19), g.Battery, g.Temp, Pad(pos, 17))
-	b.WriteString(strings.TrimRight(line+" "+warn, " ") + "\n")
+	return ""
+}
+
+// duree : minutes -> « 1 h 50 ».
+func duree(min int64) string {
+	return fmt.Sprintf("%d h %02d", min/60, min%60)
 }
 
 func help(b *strings.Builder) {
@@ -137,10 +158,10 @@ func help(b *strings.Builder) {
 	b.WriteString(" AIDE - version terminal du Cockpit Explorateur\n")
 	b.WriteString(Line('=') + "\n")
 	b.WriteString(` Chemins :
-   /            cockpit : météo, alertes, robots, objets du sac à régler
-   /sortie      check-list de sortie, verdict prêt / pas prêt
+   /            cockpit : météo, balises GPS en attention, alertes, robots
+   /sortie      balises GPS B1 à B6, verdict prêt / pas prêt
    /taches      tâches du jour, faites et en retard
-   /meteo       mesures + prévision 24 h (mini-graphique ASCII)
+   /meteo       station Oryx : mesures, alertes, prévision 24 h (ASCII)
    /healthz     état du serveur et mémoire (RSS)
    /help        cette aide
 

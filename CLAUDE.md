@@ -50,12 +50,16 @@ On attend une application web multi-plateforme en 3 blocs :
 
 ## État actuel (3 déc., ~22h)
 - **Phase 1 « Squelette » terminée et en ligne** sur https://astux.alwaysdata.net.
-  - Le serveur Go répond `/`, `/help` et `/healthz`. Il renvoie du texte 80 colonnes à curl et le front HTML au navigateur. Les pages `/taches` et `/meteo` affichent pour l'instant « en construction ».
-  - Le jumeau ne calcule qu'une mesure, `airTemp()`, en JS et en Go. Le test de parité passe sur 1 000 instants.
-- **Balises GPS Tag-Q (branche `feat/tagq`)**, premier objet connecté de bout en bout : 6 balises calculées par `tags(t)` en JS (`web/src/lib/twin.js`) et `Tags(t)` en Go (`server/twin/tagq.go`), avec parité champ par champ sur 1 000 instants. curl les affiche dans `/sortie` (liste complète et verdict) et `/` (seulement les objets à régler). Le navigateur les affiche avec un composant de test, `web/src/components/Sac.svelte`, que l'IHM remplacera. Écarts à corriger avec la spécification d'ARCHITECTURE.md §6 : seuil de présence 3 m au lieu de 10 m, batterie minimale 50 % au lieu de 30 %, noms d'objets différents des balises B1 à B6.
+  - Le serveur Go répond `/`, `/help` et `/healthz`. Il renvoie du texte 80 colonnes à curl et le front HTML au navigateur. La page `/taches` affiche pour l'instant « en construction ».
+  - Phase 1 : le jumeau ne calculait que `airTemp()` (voir la ligne « Jumeau IoT » ci-dessous pour la suite).
+- **Jumeau IoT (branches `feat/tagq` puis `feat/balises-oryx`)** : deux objets fonctionnent de bout en bout, avec une parité Go / JS champ par champ sur 1 500 instants (dont 30 jours, pour croiser orages et vents de sable).
+  - **Balises GPS B1 à B6** : `balises(t)` en JS, `Balises(t)` en Go (`server/twin/balises.go`). Conforme à ARCHITECTURE.md §6 : seuil de 10 m, alerte sous 30 %, autonomie en minutes, pas de température. curl : `/sortie` (tableau complet) et `/` (balises en attention, les autres regroupées).
+  - **Station Oryx** : `station(t)` en JS, `Station(t)` en Go (`server/twin/station.go`) : air, sol, humidité, vent, rafales et direction, pression et tendance sur 3 h, min / max du jour, risque de coup de chaleur, prochain orage et prochain vent de sable. curl : `/meteo` (avec prévision ASCII sur 24 h) et `/` (bloc météo et alertes météo).
+  - Côté navigateur, deux composants de test (`web/src/components/Station.svelte` et `Balises.svelte`) dans le cockpit, que l'IHM remplacera.
+  - Restent à faire : CH2019, QrX16, bracelet physio.
   - Le front Svelte propose le choix du rôle (Explorateur / QG) et une vue Cockpit qui affiche la température de l'air. La vue Star Command est vide.
   - Un Dockerfile multi-étapes produit une image `scratch` : 7,1 Mo sous `--memory=300m`.
-- **Serveur phase 2** : signalisation y-webrtc (`/signal`) et snapshot facultatif (`/api/snapshot`) implémentés. Restent à faire : Yjs / P2P (`p2p.js` est vide), les alertes (`alerts.js` est vide), la station météo au-delà de l'air, `P2P.md` et la fiche balise GPS.
+- **Serveur phase 2** : signalisation y-webrtc (`/signal`) et snapshot facultatif (`/api/snapshot`) implémentés. Restent à faire : Yjs / P2P (`p2p.js` est vide), les alertes (`alerts.js` est vide), `P2P.md` et les fiches balise GPS et station Oryx.
 - **Écarts déjà intégrés dans ARCHITECTURE.md** : le hash du jumeau a besoin d'un `>>> 0` final. `clock.js` s'appelle `clock.svelte.js`, car Svelte 5 l'impose pour une rune hors composant.
 - **Environnement local** : Go est installé dans `~/.local/go`, sans droits root (ajouter `$HOME/.local/go/bin` au `PATH`). Node 20.19. Pour utiliser Docker, l'utilisateur doit appartenir au groupe `docker`.
 - **Équipe (5 personnes)** : Lillian = serveur (A), Alexandre = P2P (C), Meriem et Anaïs = IHM (B), Martin = IoT / jumeau (D). Détail dans `ARCHITECTURE.md` §10.
