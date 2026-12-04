@@ -135,7 +135,7 @@ L'utilisateur choisit son rôle à l'ouverture : **Explorateur** ou **QG**. Les 
 |---|---|---|
 | Info | Tâche bientôt due, orage prévu dans les 6 h | Badge discret |
 | Attention | Indice de chaleur élevé, tâche en retard, balise sous 30 % ou à plus de 10 m du sac | Bandeau orange + vibration courte |
-| Danger | Orage ou vent de sable imminent (station météo), SOS | Plein écran rouge + son + vibration longue + envoi immédiat au QG |
+| Danger | Orage ou vent de sable imminent (station météo), serpent détecté par CH2019, SOS | Plein écran rouge + son + vibration longue + envoi immédiat au QG |
 
 **Télé-assistance :** le QG suit la position GPS du téléphone, les alertes et leurs acquittements, et peut écrire à l'explorateur. Le score de vigilance (test de réflexes, accéléromètre) est abandonné : concept jugé trop flou par l'équipe (4 déc.).
 
@@ -153,8 +153,11 @@ Le jumeau est une fonction pure `mesure(capteur, t)`. À la même seconde, le na
 |---|---|---|
 | Station météo du camp « Oryx » | Température de l'air et du sol, hygrométrie, vent, pression | Cockpit, indice de chaleur, alertes orage et vent de sable |
 | Balise GPS (B1 à B6, une par équipement de sortie) | Position GPS, batterie | Carte ; check-list de sortie : l'objet est-il à moins de 10 m du sac, et la balise tiendra-t-elle la durée prévue ? |
+| Robot sentinelle CH2019 | Position sur la ronde, détection de serpent, batterie | Alerte Danger serpent |
+| Mule QrX16 | Position, batterie, charge | Cockpit, retour automatique au camp |
+| Bracelet physio | Fréquence cardiaque, température cutanée | Indice de coup de chaleur, télé-assistance |
 
-Deux objets seulement, pour que ce soit faisable en une nuit (décision d'équipe du 4 déc.) : les robots CH2019 et QrX16 et le bracelet physio ne sont pas simulés. Les balises GPS sont l'objet à mettre en avant devant le jury EPSI : elles répondent directement à la question du sujet « le matériel est-il présent et en état pour la durée de la sortie ? ».
+Le sujet mentionne explicitement les robots et « quelques paramètres physiologiques » : les cinq objets restent dans le périmètre (décision du 4 déc., qui annule la réduction à deux objets). Ils sont ajoutés un par un, dans cet ordre : balises GPS, station Oryx, puis robots et bracelet. Les balises GPS sont l'objet à mettre en avant devant le jury EPSI : elles répondent directement à la question du sujet « le matériel est-il présent et en état pour la durée de la sortie ? ».
 
 **Modèle des mesures**
 - Cycle jour/nuit : sinusoïde sur 24 h en heure de Namibie (UTC+2), minimum vers 3 h, maximum vers 15 h. L'air varie d'environ 20 °C la nuit à 45 °C l'après-midi, le sol monte jusqu'à 70 °C.
