@@ -44,15 +44,20 @@ curl -s https://astux.alwaysdata.net/healthz                 # état + mémoire 
 ### Déploiement (alwaysdata, offre gratuite)
 Le site tourne en « programme utilisateur » : un seul binaire Go, front embarqué.
 Une seule personne déploie à la fois ; on ne déploie que du code validé (pas de commit direct sur `main`).
+Les étapes 1 à 4 sont enchaînées par `&&` : au premier échec, rien n'est envoyé.
 ```sh
-node tests/twin-parity.mjs && (cd server && go test ./...)    # 1. tests : sinon on s'arrête
-(cd web && npm ci && npm run build)                           # 2. dépendances + front -> server/dist
+export PATH=$HOME/.local/go/bin:$PATH                         # 0. Go installé sans root
+node tests/twin-parity.mjs && (cd server && go test ./...) && # 1. tests : sinon on s'arrête
+(cd web && npm ci && npm run build) &&                        # 2. dépendances + front -> server/dist
 (cd server && CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
-  go build -trimpath -ldflags "-s -w" -o cockpit .)           # 3. binaire statique (~6 Mo)
-scp server/cockpit astux@ssh-astux.alwaysdata.net:~/cockpit.new   # 4. envoi
+  go build -trimpath -ldflags "-s -w" -o cockpit .) &&        # 3. binaire statique (~7 Mo)
+grep -q "MODE DÉMO" server/cockpit &&                         # 3 bis. binaire bien à jour
+scp server/cockpit astux@ssh-astux.alwaysdata.net:~/cockpit.new &&   # 4. envoi
 ssh astux@ssh-astux.alwaysdata.net \
   'chmod +x ~/cockpit.new && cp ~/cockpit ~/cockpit.prev && mv ~/cockpit.new ~/cockpit'
 ```
+Piège déjà rencontré (4 déc.) : si `go` n'est pas dans le `PATH`, l'étape 3 échoue et, sans `&&`,
+l'ancien `server/cockpit` part quand même. Le site redémarre alors sur l'ancienne version.
 5. Administration alwaysdata, *Web > Sites* : **Redémarrer** le site.
 6. Vérifier :
 ```sh
@@ -61,6 +66,7 @@ curl -sI $U | grep -iE '^(HTTP|content-type)'   # 200 + text/plain; charset=utf-
 curl -sL $U | LC_ALL=C.UTF-8 wc -L              # <= 80
 curl -s -o /dev/null -w '%{time_total}s\n' $U   # << 1 s
 curl -s $U/healthz                              # ok + RSS
+curl -sL "$U/?demo=serpent" | head -1          # MODE DÉMO : prochain serpent…
 ```
 Retour arrière : `ssh astux@ssh-astux.alwaysdata.net 'mv ~/cockpit.prev ~/cockpit'` puis **Redémarrer**.
 
