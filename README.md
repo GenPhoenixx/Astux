@@ -11,11 +11,11 @@ Assistance numérique d'un explorateur seul dans le désert du Namib : un **cock
 1. Sur un téléphone, ouvrir https://astux.alwaysdata.net et choisir **Explorateur**.
 2. Sur un ordinateur, ouvrir le même site et choisir **QG — Star Command** (même code mission : `namib`).
 3. Les deux écrans affichent « … en ligne » : écrire un message d'un côté, il arrive de l'autre, **sans passer par notre serveur**.
-4. Ajouter `?demo=serpent` (ou `orage`, `sable`, `malaise`) à l'adresse : l'horloge avance au prochain événement et l'alerte s'affiche.
+4. Cliquer sur **Simuler un dépassement › Serpent** : l'alerte s'affiche sur les deux écrans (et dans le terminal).
 5. Dans un terminal :
    ```sh
    curl -sL --max-time 10 https://astux.alwaysdata.net
-   curl -sL "https://astux.alwaysdata.net/?demo=serpent"
+   curl -d evenement=malaise https://astux.alwaysdata.net/demo   # l'alerte apparaît aussi sur le site
    ```
 
 ## Sujet national : ce que fait l'appli
@@ -47,7 +47,7 @@ Cinq objets imaginés pour l'explorateur, simulés par un **jumeau numérique** 
 - **Données crédibles** : cycle jour / nuit (air de 20 à 45 °C, sol jusqu'à 70 °C), bruit lissé sans sauts, batteries qui se déchargent et se rechargent, événements rares (orage, vent de sable précédé d'une baisse de pression, serpent, malaise).
 - **Affichage en direct** : la page se recalcule chaque seconde, sans recharger.
 - **Seuils** : chaque dépassement change la couleur de la carte et déclenche une alerte (Danger, Attention, Info), en bandeau en haut de l'écran.
-- **Simuler un dépassement** : `?demo=orage|sable|serpent|malaise` avance l'horloge au prochain événement, sur le site comme dans curl.
+- **Simuler un dépassement** : bouton du même nom sur le cockpit et le QG (serpent, malaise, orage, vent de sable). Il avance l'horloge du jumeau au prochain événement, pour tous les écrans pendant 8 min : l'alerte s'affiche aussitôt, et dans le terminal aussi. Variante pour un seul onglet : `?demo=serpent` dans l'adresse.
 - **Astuce technique** : chaque mesure est une fonction du temps, écrite deux fois (JavaScript pour le navigateur, Go pour curl) et vérifiée identique sur 1 548 instants. Le téléphone et le terminal affichent donc les mêmes valeurs sans rien échanger.
 
 Fiche détaillée de chaque objet (modèle, seuils, limites) : **[docs/objets.md](docs/objets.md)**.
@@ -61,8 +61,13 @@ curl -sL --max-time 10 https://astux.alwaysdata.net/sortie    # check-list de so
 curl -sL --max-time 10 https://astux.alwaysdata.net/meteo     # station Oryx et prévision 24 h en ASCII
 curl -sL --max-time 10 https://astux.alwaysdata.net/robots    # CH2019 et QrX16
 curl -sL --max-time 10 https://astux.alwaysdata.net/sante     # bracelet physio et courbe cardiaque 24 h
-curl -sL "https://astux.alwaysdata.net/meteo?demo=orage"      # mode démo, sur n'importe quelle page
+curl -sL "https://astux.alwaysdata.net/meteo?demo=orage"      # mode démo, pour cette requête seulement
+curl -d evenement=serpent https://astux.alwaysdata.net/demo    # ACTION : simule un serpent pour tous
+curl -d evenement=stop https://astux.alwaysdata.net/demo       # retour au temps réel
 ```
+
+- **Accueil** : la racine donne le nom de l'appli, son propos en trois lignes, l'état du camp et la liste des commandes.
+- **Interaction** : `curl -d evenement=… <site>/demo` change l'état du jumeau pour tout le monde. Le terminal répond par le cockpit simulé ; le site affiche la même alerte en moins de 10 s. Le bouton « Simuler un dépassement » du site fait l'inverse, visible au `curl` suivant.
 
 - Même serveur, même adresse : un navigateur reçoit l'appli, `curl` reçoit du `text/plain; charset=utf-8` (détection par l'en-tête `Accept` ; `?format=txt` ou `?format=html` pour forcer).
 - Mêmes données que le site : le serveur calcule les mesures avec le même jumeau numérique que le navigateur.
@@ -81,6 +86,7 @@ Les messages entre l'explorateur et le QG, et leur présence, passent **de navig
 | `/signal` | Mise en relation WebRTC (protocole y-webrtc) : aide les pairs à se trouver | Non : messages chiffrés avec une clé tirée du code mission, que le serveur ne connaît pas |
 | Pages texte (`/`, `/meteo`…) pour curl | Exigé par le défi curl-moi ça | Non : seulement les mesures recalculées |
 | `/healthz` | État et mémoire (défi Prends tes ailes !) | Non |
+| `/demo`, `/api/demo` | Simuler un dépassement (défis EPSI et curl) : un réglage de démo du jumeau, gardé 8 min en mémoire | Non : seulement le nom de l'événement simulé |
 | `/api/snapshot` | Copie de secours facultative d'une check-list, en mémoire | Prévu, pas encore utilisé par l'appli |
 
 **Les trois questions du défi**

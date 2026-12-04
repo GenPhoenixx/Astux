@@ -6,6 +6,8 @@ Le défi demande d'imaginer des objets connectés utiles à l'explorateur et de 
 
 **Mode démo.** Ajouter `?demo=orage`, `sable`, `serpent` ou `malaise` à l'URL, dans le navigateur ou dans curl, avance l'horloge jusqu'à une minute après le début du prochain événement de ce type. Le calcul part de l'heure réelle, si bien que le téléphone et curl tombent au même instant et affichent les mêmes alertes.
 
+**Simuler un dépassement.** Le bouton « Simuler un dépassement » du site (cockpit et QG), ou `curl -d evenement=serpent <site>/demo` dans un terminal, fait la même chose **pour tous les écrans** pendant 8 min : l'alerte correspondante (serpent, malaise, orage, vent de sable) s'affiche immédiatement sur l'écran qui l'a lancée, et en moins de 10 s sur les autres. « Temps réel » (ou `evenement=stop`) arrête la simulation.
+
 | Objet | Fonction JS / Go | Vue navigateur | Vue curl |
 |---|---|---|---|
 | Balises GPS B1 à B6 | `balises(t)` / `Balises(t)` | Cockpit (Balises GPS) | `/sortie`, `/` |
