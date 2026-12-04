@@ -59,10 +59,11 @@ On attend une application web multi-plateforme en 3 blocs :
   - **Bracelet physio** (`bracelet(t)` / `Bracelet(t)`, `server/twin/bracelet.go`) : fréquence cardiaque, peau, activité, risque, malaise (Danger). curl : `/sante` et bloc EXPLORATEUR de `/`.
   - **Mode démo** : `?demo=orage|sable|serpent|malaise` (navigateur et curl) avance l'horloge au prochain événement (`prochain()` / `Prochain()`, décalage appliqué dans `clock.svelte.js`).
   - Côté navigateur, quatre composants de test (`web/src/components/Station.svelte`, `Balises.svelte`, `Robots.svelte`, `Bracelet.svelte`) dans le cockpit, que l'IHM remplacera.
-  - Le front Svelte propose le choix du rôle (Explorateur / QG) et une vue Cockpit qui affiche la température de l'air. La vue Star Command est vide.
+  - Le front Svelte propose le choix du rôle (Explorateur / QG) et une vue Cockpit qui affiche la température de l'air. La vue Star Command affiche la présence de l'explorateur et les messages (voir « P2P, socle » ci-dessous).
   - Un Dockerfile multi-étapes produit une image `scratch` : 7,1 Mo sous `--memory=300m`.
-- **Serveur phase 2** : signalisation y-webrtc (`/signal`) et snapshot facultatif (`/api/snapshot`) implémentés. Restent à faire : Yjs / P2P (`p2p.js` est vide), les alertes (`alerts.js` est vide), `P2P.md` et les fiches balise GPS et station Oryx.
+- **Serveur phase 2** : signalisation y-webrtc (`/signal`) et snapshot facultatif (`/api/snapshot`) implémentés. Restent à faire : les alertes (`alerts.js` est vide), `P2P.md` (commencé) et les fiches balise GPS et station Oryx.
 - **Écarts déjà intégrés dans ARCHITECTURE.md** : le hash du jumeau a besoin d'un `>>> 0` final. `clock.js` s'appelle `clock.svelte.js`, car Svelte 5 l'impose pour une rune hors composant.
+- **P2P, socle (branche `feat/p2p`)** : `web/src/lib/p2p.svelte.js` (Y.Doc, y-webrtc vers `/signal`, y-indexeddb, chargés par `import()` au choix du rôle). Code mission sur l'écran de choix (`namib` par défaut, `?mission=…`) : il sert de mot de passe, la signalisation est chiffrée et le serveur ne voit qu'une empreinte du code (détail dans ARCHITECTURE.md §5). Présence (« QG en direct ● », nature du lien) et messages Explorateur ↔ QG (`Liaison.svelte`, `Messages.svelte`, dans le cockpit et dans Star Command). Testé avec deux Chromium séparés : liaison WebRTC directe, messages dans les deux sens, rattrapage après coupure, historique dans IndexedDB, isolation entre missions, plafond de 100 messages. Rapport AXOPEN commencé dans `P2P.md`.
 - **Environnement local** : Go est installé dans `~/.local/go`, sans droits root (ajouter `$HOME/.local/go/bin` au `PATH`). Node 20.19. Pour utiliser Docker, l'utilisateur doit appartenir au groupe `docker`.
 - **Équipe (5 personnes)** : Lillian = serveur (A), Alexandre = P2P (C), Meriem et Anaïs = IHM (B), Martin = IoT / jumeau (D). Détail dans `ARCHITECTURE.md` §10.
 - **Encore inconnu** : l'heure limite de rendu.
@@ -71,5 +72,5 @@ On attend une application web multi-plateforme en 3 blocs :
 Phase 2, rôles A à D décrits dans `ARCHITECTURE.md` §10 :
 - **A, serveur (Lillian)** : terminé — `signal.go` (`/signal`, protocole y-webrtc, 200 WebSocket au maximum, ping toutes les 25 s) et `snapshot.go` (`/api/snapshot`).
 - **B, IHM (Meriem, Anaïs)** : vue Cockpit complète, composants `Jauge` et `Alerte`, `alerts.js` à 3 niveaux.
-- **C, P2P (Alexandre)** : `p2p.js` (Y.Doc, y-webrtc vers `/signal`, y-indexeddb), synchronisation entre deux onglets, Star Command.
+- **C, P2P (Alexandre)** : socle et messages faits (`feat/p2p`). Reste, une étape par branche : check-list de sortie partagée (coches signées « vérifiée par le QG à hh:mm »), acquittement des alertes en P2P (API pour `alerts.js`), tâches, snapshot vers curl `/sortie` et `/taches` (avec Lillian), puis `P2P.md` complet.
 - **D, IoT / jumeau (Martin)** : les 5 objets, le mode démo et les fiches (`docs/objets.md`) sont faits. Reste : aider l'IHM à brancher `balises()`, `station()`, `ch2019()`, `qrx16()` et `bracelet()` dans les widgets, et les mesures mémoire de `MEMOIRE.md`.

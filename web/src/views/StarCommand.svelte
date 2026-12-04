@@ -1,6 +1,10 @@
 <script>
-  // Vue QG « Star Command ». Phase 2 : vigilance, alertes non acquittées,
-  // messages et check-list en direct via Yjs (P2P).
+  // Vue QG « Star Command », version de test : présence de l'explorateur et
+  // messages en P2P. À venir : alertes non acquittées, check-list de sortie
+  // en direct (Yjs) et widgets du jumeau (voir design/maquettes/qg.html).
+  import Liaison from '../components/Liaison.svelte';
+  import Messages from '../components/Messages.svelte';
+
   let { onquit } = $props();
 </script>
 
@@ -8,9 +12,19 @@
   <h1>Star Command</h1>
   <button onclick={onquit} aria-label="Changer de rôle">Rôle</button>
 </header>
-<p>Suivi de l'explorateur : phase 2 (synchronisation P2P).</p>
+
+<Liaison cible="explorateur" />
+
+<Messages destinataire="explorateur" max={20} />
+
+<footer>
+  <p><b>Saisies</b> : de navigateur à navigateur</p>
+  <p><b>Mesures</b> : jumeau numérique recalculé ici</p>
+  <p><b>Serveur</b> : mise en relation et version curl</p>
+</footer>
 
 <style>
   header { display: flex; justify-content: space-between; align-items: center; }
-  p { color: var(--muted); }
+  footer { margin-top: 32px; padding-top: 8px; border-top: 1px solid #333; color: var(--muted); font-size: 0.85rem; }
+  footer p { margin: 4px 0; }
 </style>

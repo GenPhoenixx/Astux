@@ -121,11 +121,17 @@ L'utilisateur choisit son rôle à l'ouverture : **Explorateur** ou **QG**. Les 
 | Tâches | Explorateur, QG | Protocoles médicaux, maintenance, récurrence, statut fait / en retard | À la demande |
 | Star Command | QG | Alertes non acquittées, check-list en direct, messages, carte et balises, station météo | À la demande |
 
-**Documents Yjs partagés (P2P)**
+**Documents Yjs partagés (P2P)**, dans `lib/p2p.svelte.js` (extension imposée par Svelte 5, comme `clock.svelte.js`)
+- `messages` : `Y.Array` limité aux 100 derniers messages `{id, de, texte, t}` (`de` = `explorateur` ou `qg`, `t` en secondes Unix, texte de 500 caractères au plus). Fait.
 - `checklist` : `Y.Map`, objet → `{présent, vérifiéPar, heure}`
 - `tasks` : `Y.Array` de tâches, avec état et horodatage
 - `alerts` : `Y.Array` d'alertes, que l'un ou l'autre des pairs peut acquitter
-- `messages` : `Y.Array` limité aux 100 derniers messages
+
+**Salle, chiffrement et présence (P2P)**
+- Code mission : `?mission=…` dans l'URL, sinon le dernier code utilisé, sinon `namib`. Il est modifiable sur l'écran de choix du rôle (minuscules, chiffres et tirets, 32 caractères au plus).
+- Salle vue par le serveur : `namib-<empreinte>`, soit les 12 premiers octets du SHA-256 de `astux/<code>`. Le code sert de mot de passe à y-webrtc, qui chiffre la signalisation et les messages entre onglets (AES-GCM, clé dérivée par PBKDF2). Le serveur ne voit donc ni le code, ni les SDP, ni les candidats ICE. Hors contexte sécurisé (http autre que localhost), `crypto.subtle` n'existe pas : la salle devient `namib-clair-<code>`, sans chiffrement (cas du développement en réseau local uniquement).
+- Présence par l'awareness Yjs : rôle, identifiant y-webrtc et page visible ou non. Le lien affiché est « liaison directe WebRTC », « même navigateur » (BroadcastChannel) ou « via un autre appareil » (relais par un autre pair).
+- Yjs, y-webrtc et y-indexeddb sont chargés par `import()` au choix du rôle. STUN public `stun.l.google.com:19302`, pas de TURN. 8 connexions WebRTC au maximum par pair.
 
 **Stores locaux non partagés :** `twin` (mesures calculées à la volée), `role`, `settings`.
 
@@ -296,7 +302,7 @@ Astux/
 │   ├── src/
 │   │   ├── lib/
 │   │   │   ├── twin.js     # jumeau numérique côté client
-│   │   │   ├── p2p.js      # Y.Doc, y-webrtc, y-indexeddb, salle
+│   │   │   ├── p2p.svelte.js # Y.Doc, y-webrtc, y-indexeddb, salle, présence
 │   │   │   ├── alerts.js   # système d'alertes 3 niveaux
 │   │   │   └── clock.svelte.js # horloge globale unique (rune $state : extension .svelte.js)
 │   │   ├── views/          # Cockpit, Carte, Sortie, Taches, StarCommand
@@ -326,7 +332,7 @@ Répartition de l'équipe (5 personnes) :
 |---|---|---|---|---|
 | A — Serveur | Lillian | Routes, signalisation, rendu texte, Docker, déploiement | curl, Red Bull (serveur) | `server/`, `Dockerfile` |
 | B — IHM | Meriem, Anaïs | Vues Cockpit, Sortie, Tâches, Carte, composants du design « Relevé », alertes, ergonomie | Sujet, Red Bull (front) | `web/src/views`, `components` |
-| C — P2P | Alexandre | Yjs, check-list de sortie, tâches, Star Command | AXOPEN, sujet | `web/src/lib/p2p.js`, vues Sortie / QG |
+| C — P2P | Alexandre | Yjs, check-list de sortie, tâches, Star Command | AXOPEN, sujet | `web/src/lib/p2p.svelte.js`, vues Sortie / QG |
 | D — IoT, jumeau et rendus | Martin | `twin.js` + `twin.go`, test de parité, `MEMOIRE.md`, `P2P.md`, présentation | EPSI, rapports | `twin/`, `lib/twin.js`, `*.md` |
 
 Phases :
