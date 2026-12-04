@@ -39,9 +39,7 @@ func main() {
 		log.Print("attention : front non construit (lancer `npm run build` dans web/)")
 	}
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", healthz)
-	mux.HandleFunc("GET /{path...}", root) // gère aussi /help (texte ou HTML)
+	mux := newMux()
 
 	// IP et PORT : fournis par l'hébergeur (alwaysdata, Render…). Par défaut :8080.
 	port := os.Getenv("PORT")
@@ -60,6 +58,14 @@ func main() {
 	}
 	log.Printf("écoute sur %s", addr)
 	log.Fatal(srv.ListenAndServe())
+}
+
+func newMux() *http.ServeMux {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /healthz", healthz)
+	mux.HandleFunc("GET /signal", signalHandler)
+	mux.HandleFunc("GET /{path...}", root) // gère aussi /help (texte ou HTML)
+	return mux
 }
 
 // wantsText : section 4 d'ARCHITECTURE.md.
